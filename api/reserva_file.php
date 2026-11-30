@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/natal_items.php';
 
 function pudim_fallback_auth(): array {
   return [
@@ -203,7 +204,8 @@ function pudim_file_format_address(array $reserva): string {
 function pudim_file_build_reserva(array $reserva): array {
   $name = trim((string) ($reserva['customerName'] ?? ''));
   $phone = preg_replace('/\D+/', '', (string) ($reserva['phone'] ?? ''));
-  $qty = max(1, min(20, (int) ($reserva['qty'] ?? 1)));
+  $resolved = pudim_natal_resolve_items($reserva);
+  $qty = $resolved['qty'];
   $payment = trim((string) ($reserva['payment'] ?? ''));
   $date = trim((string) ($reserva['desiredDate'] ?? ''));
   $receive = trim((string) ($reserva['receiveMethod'] ?? ''));
@@ -224,8 +226,7 @@ function pudim_file_build_reserva(array $reserva): array {
     }
     $address = pudim_file_format_address($reserva);
   }
-  $price = 65.00;
-  $total = $price * $qty;
+  $total = $resolved['total'];
   $id = function_exists('pudim_uid') ? pudim_uid('rn') : ('rn-' . bin2hex(random_bytes(6)));
   $number = 'NT' . date('ymd') . '-' . strtoupper(substr($id, -4));
   $notes = trim('Natal · ' . $payment . ' · ' . $date . ' · ' . $receive . ($address !== '' ? ' · ' . $address : ''));
@@ -244,12 +245,7 @@ function pudim_file_build_reserva(array $reserva): array {
     'receiveMethod' => $receive,
     'deliveryAddress' => $address,
     'qty' => $qty,
-    'items' => [[
-      'productId' => 'p-natal',
-      'name' => 'Pudim Tradicional Família',
-      'qty' => $qty,
-      'price' => $price,
-    ]],
+    'items' => $resolved['items'],
   ];
 }
 

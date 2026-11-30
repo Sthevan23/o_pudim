@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=27">
+  <link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
   <header class="header header--scrolled" id="header">
@@ -30,22 +30,13 @@
         <h1 class="section__title">Seu carrinho</h1>
         <div id="cart-empty" class="cart-box" hidden>
           <p>Sua reserva está vazia.</p>
-          <p style="margin-top:1rem"><a class="btn btn--primary" href="index.html#natal">Escolher o pudim família</a></p>
+          <p style="margin-top:1rem"><a class="btn btn--primary" href="index.html#natal">Escolher o pudim</a></p>
         </div>
-        <article class="cart-item" id="cart-item" hidden>
-          <img src="products/natal-familia.png" alt="Pudim Tradicional Família">
-          <div>
-            <h3>Pudim Tradicional Família</h3>
-            <p>1,1 kg · serve até 10 pessoas · R$ 65,00</p>
-            <p class="muted">Incluso: bag térmica presenteável e cartão de papel-semente.</p>
-            <div class="qty" role="group" aria-label="Quantidade">
-              <button type="button" class="qty__btn" id="qty-minus" aria-label="Diminuir quantidade"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
-              <strong class="qty__value" id="cart-qty">1</strong>
-              <button type="button" class="qty__btn qty__btn--plus" id="qty-plus" aria-label="Aumentar quantidade"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
-            </div>
-          </div>
-          <strong id="cart-line">R$ 65,00</strong>
-        </article>
+        <div id="cart-item" hidden>
+          <div id="cart-lines"></div>
+          <p class="muted">Incluso: bag térmica presenteável e cartão de papel-semente.</p>
+          <p style="margin-top:.6rem"><a href="index.html#natal">+ Adicionar outro pudim</a></p>
+        </div>
       </section>
 
       <aside class="cart-box" id="checkout-box" hidden>
@@ -112,9 +103,9 @@
     </div>
   </main>
 
-  <script src="js/default-data.js?v=6"></script>
+  <script src="js/default-data.js?v=7"></script>
   <script src="js/storage.js?v=6"></script>
-  <script src="js/cart.js?v=1"></script>
-  <script src="js/reserva.js?v=7"></script>
+  <script src="js/cart.js?v=2"></script>
+  <script src="js/reserva.js?v=8"></script>
 </body>
 </html>

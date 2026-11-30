@@ -167,6 +167,7 @@ CREATE TABLE `reservas_natal` (
   `desired_date` VARCHAR(20) NOT NULL,
   `receive_method` VARCHAR(120) NOT NULL,
   `delivery_address` VARCHAR(500) DEFAULT NULL,
+  `items_json` TEXT DEFAULT NULL,
   `product_id` VARCHAR(64) NOT NULL DEFAULT 'p-natal',
   `product_name` VARCHAR(190) NOT NULL DEFAULT 'Pudim Tradicional Família',
   `price` DECIMAL(10,2) NOT NULL DEFAULT 65.00,
@@ -236,22 +237,22 @@ INSERT INTO `categories` (`id`, `name`, `slug`, `sort_order`) VALUES
 
 INSERT INTO `products` (`id`, `name`, `description`, `price`, `category_id`, `image`, `featured`, `slug`, `promo_active`, `promo_price`, `best_seller`, `active`, `sort_order`) VALUES
 ('p-natal', 'Pudim Tradicional Família', 'Edição de Natal. Pudim tradicional de 1,1 kg, serve até 10 pessoas. Vai em bag térmica presenteável e cartão de papel-semente.', 65.00, 'cat-edi', 'products/natal-familia.png', 1, 'pudim-tradicional-familia-natal', 0, NULL, 1, 1, -1),
-('p-joao', 'Que Ele cresça', 'Copo especial com a mensagem de João 3:30. Cremoso, com calda de caramelo e tampa dourada.', 12.00, 'cat-copo', 'products/joao-330.png', 1, 'que-ele-cresca', 0, NULL, 1, 1, 0),
-('p-trem', 'Uai, que trem bão!', 'Edição mineira, no copo, com calda de caramelo. Sabor da casa com sotaque de Minas.', 12.00, 'cat-copo', 'products/trem-bao.png', 1, 'uai-que-trem-bao', 0, NULL, 1, 1, 1),
-('p-protein', 'O! Pudim Protein', 'Zero adição de açúcares, 19g de proteína e whey. Rico em proteínas e cálcio.', 14.00, 'cat-copo', 'products/protein.png', 1, 'pudim-protein', 0, NULL, 1, 1, 2),
-('p-trad', 'Pudim Tradicional', 'Nosso clássico, cremoso e irresistível.', 8.00, 'cat-trad', 'products/icedim.png', 1, 'pudim-tradicional', 0, NULL, 1, 1, 3),
-('p-choc', 'Pudim de Chocolate', 'Cacau intenso, textura aveludada e um toque de biscoito.', 9.00, 'cat-choc', 'products/chocolate-biscoito.png', 1, 'pudim-chocolate', 0, NULL, 1, 1, 2),
-('p-ninho', 'Pudim de Leite Ninho', 'Doce de leite em pó no ponto certo, leve e cremoso.', 9.50, 'cat-trad', 'products/nozes.png', 1, 'pudim-leite-ninho', 1, 8.50, 1, 1, 3),
-('p-coco', 'Pudim de Coco', 'Coco fresco, cobertura branca e um sabor que lembra infância.', 9.00, 'cat-trad', 'products/caju-goiabada.png', 0, 'pudim-coco', 0, NULL, 0, 1, 4),
-('p-morango', 'Pudim de Morango', 'Chocolate branco e morango em pedaços. Leve, bonito e viciante.', 10.00, 'cat-fru', 'products/morango.png', 1, 'pudim-morango', 0, NULL, 1, 1, 5),
-('p-ferrero', 'Paleta Ferrero Gold', 'Chocolate, avelã e folha dourada. Uma edição para ocasiões especiais.', 16.00, 'cat-edi', 'products/ferrero-gold.png', 1, 'paleta-ferrero-gold', 0, NULL, 1, 1, 6),
+('p-joao', 'Que ele cresça e eu diminua', 'Copo especial com a mensagem de João 3:30. Cremoso, com calda de caramelo e tampa dourada.', 12.00, 'cat-copo', 'products/joao-330.png', 1, 'que-ele-cresca-e-eu-diminua', 0, NULL, 1, 1, 0),
+('p-trem', 'Trem bão de Minas', 'Edição mineira, no copo, com calda de caramelo. Sabor da casa com sotaque de Minas.', 12.00, 'cat-copo', 'products/trem-bao.png', 1, 'trem-bao-de-minas', 0, NULL, 1, 1, 1),
+('p-protein', 'Pudim zero açúcar | Proteico', 'Zero adição de açúcares, 19g de proteína e whey. Rico em proteínas e cálcio.', 14.00, 'cat-copo', 'products/protein.png', 1, 'pudim-zero-acucar-proteico', 0, NULL, 1, 1, 2),
+('p-trad', 'IceDim', 'O clássico O! Pudim em versão gelada, cremosa e irresistível.', 8.00, 'cat-trad', 'products/icedim.png', 1, 'icedim', 0, NULL, 1, 1, 3),
+('p-choc', 'Picolé ChocoBiscuit', 'Cacau intenso, textura aveludada e um toque de biscoito.', 9.00, 'cat-choc', 'products/chocolate-biscoito.png', 1, 'picole-chocobiscuit', 0, NULL, 1, 1, 2),
+('p-ninho', 'Picolé Camafeu', 'Cobertura de chocolate branco com nozes sobre o cremoso pudim de leite Ninho.', 9.50, 'cat-trad', 'products/nozes.png', 1, 'picole-camafeu', 1, 8.50, 1, 1, 3),
+('p-coco', 'Picolé Romeu & Julieta', 'Goiabada e queijo com cobertura de chocolate branco. A dupla clássica em versão picolé.', 9.00, 'cat-trad', 'products/caju-goiabada.png', 0, 'picole-romeu-julieta', 0, NULL, 0, 1, 4),
+('p-morango', 'Picolé Morango Cravejado', 'Chocolate branco e morango em pedaços. Leve, bonito e viciante.', 10.00, 'cat-fru', 'products/morango.png', 1, 'picole-morango-cravejado', 0, NULL, 1, 1, 5),
+('p-ferrero', 'Picolé Ferrero Gold', 'Chocolate, avelã e folha dourada. Uma edição para ocasiões especiais.', 16.00, 'cat-edi', 'products/ferrero-gold.png', 1, 'picole-ferrero-gold', 0, NULL, 1, 1, 6),
 ('p-maracuja', 'Gelato de Maracujá', 'Cremoso, cítrico e feito com polpa selecionada.', 14.00, 'cat-fru', 'products/maracuja.png', 0, 'gelato-maracuja', 0, NULL, 0, 1, 7),
-('p-lotus', 'Paleta Lotus', 'Biscoito caramelizado e recheio cremoso. Irresistível do primeiro ao último mordisco.', 12.00, 'cat-esp', 'products/lotus.png', 1, 'paleta-lotus', 0, NULL, 1, 1, 8),
-('p-secas', 'Gelato de Frutas Secas', 'Creme suave com pedaços de frutas e um toque artesanal.', 14.00, 'cat-fru', 'products/frutas-secas.png', 0, 'gelato-frutas-secas', 0, NULL, 0, 1, 9),
-('p-donut', 'Paleta Donut de Chocolate', 'Formato donut, cobertura de chocolate e crocante por cima.', 13.00, 'cat-choc', 'products/donut.png', 0, 'paleta-donut-chocolate', 0, NULL, 0, 1, 10),
-('p-vermelhas', 'Paleta Frutas Vermelhas', 'Morango, blueberry e calda vermelha em uma paleta de festa.', 12.00, 'cat-fru', 'products/frutas-vermelhas.png', 0, 'paleta-frutas-vermelhas', 0, NULL, 0, 1, 11),
-('p-avela', 'Paleta Avelã', 'Chocolate profundo com crocante de avelã e amêndoas.', 13.00, 'cat-choc', 'products/avela.png', 0, 'paleta-avela', 0, NULL, 0, 1, 12),
-('p-caramelo', 'Paleta Caramelo Salgado', 'Caramelo, flor de sal e chocolate. Equilíbrio perfeito.', 12.00, 'cat-esp', 'products/caramelo-salgado.png', 0, 'paleta-caramelo-salgado', 1, 10.90, 0, 1, 13);
+('p-lotus', 'Picolé Lótus | Biscoff', 'Biscoito caramelizado e recheio cremoso. Irresistível do primeiro ao último mordisco.', 12.00, 'cat-esp', 'products/lotus.png', 1, 'picole-lotus-biscoff', 0, NULL, 1, 1, 8),
+('p-secas', 'Gelato Frutas Vermelhas', 'Creme suave com frutas vermelhas e um toque artesanal.', 14.00, 'cat-fru', 'products/frutas-secas.png', 0, 'gelato-frutas-vermelhas', 0, NULL, 0, 1, 9),
+('p-donut', 'Picolé de pudim', 'Formato donut, cobertura de chocolate e crocante por cima.', 13.00, 'cat-choc', 'products/donut.png', 0, 'picole-de-pudim', 0, NULL, 0, 1, 10),
+('p-vermelhas', 'Picolé Frutas Vermelhas', 'Morango, blueberry e calda vermelha em uma picolé de festa.', 12.00, 'cat-fru', 'products/frutas-vermelhas.png', 0, 'picole-frutas-vermelhas', 0, NULL, 0, 1, 11),
+('p-avela', 'Picolé meio amargo com caramelo salgado e castanha de caju', 'Chocolate meio amargo, caramelo salgado e castanha de caju.', 13.00, 'cat-choc', 'products/avela.png', 0, 'picole-meio-amargo-caramelo-salgado-castanha-caju', 0, NULL, 0, 1, 12),
+('p-caramelo', 'Picolé doce de leite argentino', 'Doce de leite argentino cremoso e intenso, com cobertura de chocolate.', 12.00, 'cat-esp', 'products/caramelo-salgado.png', 0, 'picole-doce-de-leite-argentino', 1, 10.90, 0, 1, 13);
 
 INSERT INTO `gallery` (`image`, `sort_order`) VALUES
 ('products/natal-familia.png', 0),
@@ -269,7 +270,7 @@ INSERT INTO `gallery` (`image`, `sort_order`) VALUES
 
 INSERT INTO `reviews` (`id`, `author`, `text`, `rating`) VALUES
 ('r1', 'Camila Ferreira', 'O pudim tradicional é o melhor que já comi. Cremoso, no ponto, e a apresentação é linda.', 5),
-('r2', 'Rafael Mendes', 'Pedi a paleta Lotus para um aniversário. Todo mundo perguntou de onde era.', 5),
+('r2', 'Rafael Mendes', 'Pedi a picolé Lotus para um aniversário. Todo mundo perguntou de onde era.', 5),
 ('r3', 'Juliana Costa', 'Atendimento rápido no WhatsApp e o gelato de maracujá é viciante.', 5),
 ('r4', 'Bruno Almeida', 'A edição Ferrero Gold vale cada centavo. Parece presente.', 4);
 
@@ -287,8 +288,8 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 -- INSERT IGNORE INTO `categories` (`id`, `name`, `slug`, `sort_order`) VALUES ('cat-copo', 'Copos', 'copos', 0);
 -- INSERT IGNORE INTO `products` (`id`, `name`, `description`, `price`, `category_id`, `image`, `featured`, `slug`, `promo_active`, `promo_price`, `best_seller`, `active`, `sort_order`) VALUES
--- ('p-joao', 'Que Ele cresça', 'Copo especial com a mensagem de João 3:30. Cremoso, com calda de caramelo e tampa dourada.', 12.00, 'cat-copo', 'products/joao-330.png', 1, 'que-ele-cresca', 0, NULL, 1, 1, 0),
--- ('p-trem', 'Uai, que trem bão!', 'Edição mineira, no copo, com calda de caramelo. Sabor da casa com sotaque de Minas.', 12.00, 'cat-copo', 'products/trem-bao.png', 1, 'uai-que-trem-bao', 0, NULL, 1, 1, 1),
--- ('p-protein', 'O! Pudim Protein', 'Zero adição de açúcares, 19g de proteína e whey. Rico em proteínas e cálcio.', 14.00, 'cat-copo', 'products/protein.png', 1, 'pudim-protein', 0, NULL, 1, 1, 2);
+-- ('p-joao', 'Que ele cresça e eu diminua', 'Copo especial com a mensagem de João 3:30. Cremoso, com calda de caramelo e tampa dourada.', 12.00, 'cat-copo', 'products/joao-330.png', 1, 'que-ele-cresca-e-eu-diminua', 0, NULL, 1, 1, 0),
+-- ('p-trem', 'Trem bão de Minas', 'Edição mineira, no copo, com calda de caramelo. Sabor da casa com sotaque de Minas.', 12.00, 'cat-copo', 'products/trem-bao.png', 1, 'trem-bao-de-minas', 0, NULL, 1, 1, 1),
+-- ('p-protein', 'Pudim zero açúcar | Proteico', 'Zero adição de açúcares, 19g de proteína e whey. Rico em proteínas e cálcio.', 14.00, 'cat-copo', 'products/protein.png', 1, 'pudim-zero-acucar-proteico', 0, NULL, 1, 1, 2);
 -- INSERT IGNORE INTO `gallery` (`image`, `sort_order`) VALUES ('products/joao-330.png', 0), ('products/trem-bao.png', 1), ('products/protein.png', 2);
 -- UPDATE `settings` SET `banner` = 'products/protein.png', `address` = 'Lagoa da Prata — MG', `hero_badge` = 'Pudins artesanais · Lagoa da Prata — MG' WHERE `id` = 1;

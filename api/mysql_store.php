@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/natal_items.php';
 require_once __DIR__ . '/db.php';
 
 function pudim_get_auth(PDO $pdo): array {
@@ -204,6 +205,19 @@ function pudim_load_all(PDO $pdo, string $mode = 'full'): ?array {
   return $base;
 }
 
+function pudim_reserva_row_items(array $row): array {
+  if (!empty($row['items_json'])) {
+    $list = json_decode((string) $row['items_json'], true);
+    if (is_array($list) && $list) return $list;
+  }
+  return [[
+    'productId' => $row['product_id'],
+    'name' => $row['product_name'],
+    'qty' => (int) $row['qty'],
+    'price' => (float) $row['price'],
+  ]];
+}
+
 function pudim_load_reservas(PDO $pdo): array {
   if (!pudim_table_exists($pdo, 'reservas_natal')) return [];
   $out = [];
@@ -221,12 +235,7 @@ function pudim_load_reservas(PDO $pdo): array {
       'payment' => $row['payment'],
       'desiredDate' => $row['desired_date'],
       'receiveMethod' => $row['receive_method'],
-      'items' => [[
-        'productId' => $row['product_id'],
-        'name' => $row['product_name'],
-        'qty' => (int) $row['qty'],
-        'price' => (float) $row['price'],
-      ]],
+      'items' => pudim_reserva_row_items($row),
     ];
   }
   return $out;
@@ -242,6 +251,16 @@ function pudim_ensure_reserva_delivery(PDO $pdo): void {
     $stmt->execute(['reservas_natal', 'delivery_address']);
     if (!$stmt->fetchColumn()) {
       $pdo->exec('ALTER TABLE reservas_natal ADD COLUMN delivery_address VARCHAR(500) NULL');
+    }
+  } catch (Throwable $e) { /* coluna já existe ou sem permissão */ }
+  try {
+    $stmt = $pdo->prepare(
+      'SELECT 1 FROM information_schema.COLUMNS
+       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ? LIMIT 1'
+    );
+    $stmt->execute(['reservas_natal', 'items_json']);
+    if (!$stmt->fetchColumn()) {
+      $pdo->exec('ALTER TABLE reservas_natal ADD COLUMN items_json TEXT NULL');
     }
   } catch (Throwable $e) { /* coluna já existe ou sem permissão */ }
 }
@@ -319,7 +338,8 @@ function pudim_create_reserva(PDO $pdo, array $reserva): array {
   }
   $name = trim((string) ($reserva['customerName'] ?? ''));
   $phone = preg_replace('/\D+/', '', (string) ($reserva['phone'] ?? ''));
-  $qty = max(1, min(20, (int) ($reserva['qty'] ?? 1)));
+  $resolved = pudim_natal_resolve_items($reserva);
+  $qty = $resolved['qty'];
   $payment = trim((string) ($reserva['payment'] ?? ''));
   $date = trim((string) ($reserva['desiredDate'] ?? ''));
   $receive = trim((string) ($reserva['receiveMethod'] ?? ''));
@@ -340,27 +360,29 @@ function pudim_create_reserva(PDO $pdo, array $reserva): array {
     }
     $address = pudim_format_delivery_address($reserva);
   }
-  $price = 65.00;
-  $total = $price * $qty;
+  $total = $resolved['total'];
+  $price = round($total / $qty, 2);
+  $firstId = $resolved['items'][0]['productId'];
+  $summary = pudim_natal_summary($resolved['items']);
+  $itemsJson = json_encode($resolved['items'], JSON_UNESCAPED_UNICODE);
   $id = pudim_uid('rn');
   $number = 'NT' . date('ymd') . '-' . strtoupper(substr($id, -4));
-  $stmt = $pdo->prepare(
-    'INSERT INTO reservas_natal (id, number, customer_name, phone, qty, payment, desired_date, receive_method, delivery_address, product_id, product_name, price, total, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-  );
   try {
-    $stmt->execute([
-      $id, $number, $name, $phone, $qty, $payment, $date, $receive, $address !== '' ? $address : null,
-      'p-natal', 'Pudim Tradicional Família', $price, $total, 'novo',
+    $pdo->prepare(
+      'INSERT INTO reservas_natal (id, number, customer_name, phone, qty, payment, desired_date, receive_method, delivery_address, items_json, product_id, product_name, price, total, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    )->execute([
+      $id, $number, $name, $phone, $qty, $payment, $date, $receive, $address !== '' ? $address : null, $itemsJson,
+      $firstId, $summary, $price, $total, 'novo',
     ]);
   } catch (Throwable $e) {
-    $stmt = $pdo->prepare(
+    // banco sem as colunas novas: grava o essencial (o total e o resumo dos itens seguem corretos)
+    $pdo->prepare(
       'INSERT INTO reservas_natal (id, number, customer_name, phone, qty, payment, desired_date, receive_method, product_id, product_name, price, total, status)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-    );
-    $stmt->execute([
+    )->execute([
       $id, $number, $name, $phone, $qty, $payment, $date, $receive,
-      'p-natal', 'Pudim Tradicional Família', $price, $total, 'novo',
+      $firstId, $summary, $price, $total, 'novo',
     ]);
   }
   try {
@@ -383,34 +405,40 @@ function pudim_mysql_save_reserva(PDO $pdo, array $order): void {
   $number = (string) ($order['number'] ?? '');
   $name = (string) ($order['clientName'] ?? '');
   $phone = preg_replace('/\D+/', '', (string) ($order['clientWhatsapp'] ?? ''));
-  $qty = max(1, (int) ($order['qty'] ?? ($order['items'][0]['qty'] ?? 1)));
   $payment = (string) ($order['payment'] ?? '');
   $date = (string) ($order['desiredDate'] ?? '');
   $receive = (string) ($order['receiveMethod'] ?? '');
   $address = (string) ($order['deliveryAddress'] ?? '');
-  $price = 65.00;
-  $total = (float) ($order['total'] ?? ($price * $qty));
+  $items = is_array($order['items'] ?? null) && $order['items'] ? $order['items'] : [];
+  $qty = 0;
+  foreach ($items as $it) $qty += (int) ($it['qty'] ?? 0);
+  if ($qty < 1) $qty = max(1, (int) ($order['qty'] ?? 1));
+  $total = (float) ($order['total'] ?? 0);
+  $price = round($total / $qty, 2);
+  $firstId = (string) ($items[0]['productId'] ?? 'p-natal');
+  $summary = $items ? pudim_natal_summary($items) : 'Pudim Tradicional Família';
+  $itemsJson = $items ? json_encode($items, JSON_UNESCAPED_UNICODE) : null;
   if ($id === '' || $number === '' || $name === '') return;
-  $stmt = $pdo->prepare(
-    'INSERT INTO reservas_natal (id, number, customer_name, phone, qty, payment, desired_date, receive_method, delivery_address, product_id, product_name, price, total, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-     ON DUPLICATE KEY UPDATE
-       customer_name = VALUES(customer_name),
-       phone = VALUES(phone),
-       qty = VALUES(qty),
-       payment = VALUES(payment),
-       desired_date = VALUES(desired_date),
-       receive_method = VALUES(receive_method),
-       delivery_address = VALUES(delivery_address),
-       total = VALUES(total)'
-  );
   try {
-    $stmt->execute([
-      $id, $number, $name, $phone, $qty, $payment, $date, $receive, $address !== '' ? $address : null,
-      'p-natal', 'Pudim Tradicional Família', $price, $total, 'novo',
+    $pdo->prepare(
+      'INSERT INTO reservas_natal (id, number, customer_name, phone, qty, payment, desired_date, receive_method, delivery_address, items_json, product_id, product_name, price, total, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+         customer_name = VALUES(customer_name),
+         phone = VALUES(phone),
+         qty = VALUES(qty),
+         payment = VALUES(payment),
+         desired_date = VALUES(desired_date),
+         receive_method = VALUES(receive_method),
+         delivery_address = VALUES(delivery_address),
+         items_json = VALUES(items_json),
+         total = VALUES(total)'
+    )->execute([
+      $id, $number, $name, $phone, $qty, $payment, $date, $receive, $address !== '' ? $address : null, $itemsJson,
+      $firstId, $summary, $price, $total, 'novo',
     ]);
   } catch (Throwable $e) {
-    $stmt = $pdo->prepare(
+    $pdo->prepare(
       'INSERT INTO reservas_natal (id, number, customer_name, phone, qty, payment, desired_date, receive_method, product_id, product_name, price, total, status)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE
@@ -418,10 +446,9 @@ function pudim_mysql_save_reserva(PDO $pdo, array $order): void {
          phone = VALUES(phone),
          qty = VALUES(qty),
          total = VALUES(total)'
-    );
-    $stmt->execute([
+    )->execute([
       $id, $number, $name, $phone, $qty, $payment, $date, $receive,
-      'p-natal', 'Pudim Tradicional Família', $price, $total, 'novo',
+      $firstId, $summary, $price, $total, 'novo',
     ]);
   }
 }

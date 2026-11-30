@@ -14,7 +14,7 @@
 
   function reservaLinhas(r, qty, total, address) {
     const rows = [
-      ["Pedido", `${qty}x Pudim Tradicional Família`],
+      ["Pedido", (r.items || []).map((i) => `${i.qty}x ${NatalCart.find(i.id)?.name || i.id}`).join("\n")],
       ["Total", total],
       ["Nome", r.customerName],
       ["WhatsApp", prettyPhone(r.phone)],
@@ -75,29 +75,34 @@
   }
 
   function render() {
-    const qty = NatalCart.count();
-    const empty = document.getElementById("cart-empty");
-    const item = document.getElementById("cart-item");
-    const box = document.getElementById("checkout-box");
-    const has = qty > 0;
-    empty.hidden = has;
-    item.hidden = !has;
-    box.hidden = !has;
-    document.getElementById("cart-qty").textContent = String(qty);
-    document.getElementById("cart-line").textContent = money(NatalCart.total());
+    const lines = NatalCart.lines();
+    const has = lines.length > 0;
+    document.getElementById("cart-empty").hidden = has;
+    document.getElementById("cart-item").hidden = !has;
+    document.getElementById("checkout-box").hidden = !has;
+    document.getElementById("cart-lines").innerHTML = lines.map((l) => `
+      <article class="cart-item" data-id="${esc(l.id)}">
+        <img src="${esc(l.image)}" alt="${esc(l.name)}">
+        <div>
+          <h3>${esc(l.name)}</h3>
+          <p>${esc(l.detail)} · ${money(l.price)}</p>
+          <div class="qty" role="group" aria-label="Quantidade">
+            <button type="button" class="qty__btn" data-act="minus" aria-label="Diminuir quantidade"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+            <strong class="qty__value">${l.qty}</strong>
+            <button type="button" class="qty__btn qty__btn--plus" data-act="plus" aria-label="Aumentar quantidade" ${l.qty >= NatalCart.MAX ? "disabled" : ""}><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <strong class="cart-item__sum">${money(l.qty * l.price)}</strong>
+      </article>`).join("");
     document.getElementById("cart-total").textContent = money(NatalCart.total());
-    const minus = document.getElementById("qty-minus");
-    const plus = document.getElementById("qty-plus");
-    if (minus) minus.disabled = qty <= 0;
-    if (plus) plus.disabled = qty >= 20;
   }
 
-  document.getElementById("qty-minus").addEventListener("click", () => {
-    NatalCart.write(NatalCart.count() - 1);
-    render();
-  });
-  document.getElementById("qty-plus").addEventListener("click", () => {
-    NatalCart.add(1);
+  document.getElementById("cart-lines").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-act]");
+    const card = btn && btn.closest("[data-id]");
+    if (!card) return;
+    const id = card.dataset.id;
+    NatalCart.setQty(id, (NatalCart.read()[id] || 0) + (btn.dataset.act === "plus" ? 1 : -1));
     render();
   });
   document.getElementById("r-receive").addEventListener("change", toggleAddress);
@@ -107,6 +112,7 @@
     e.preventDefault();
     const qty = NatalCart.count();
     if (qty < 1) return;
+    const items = NatalCart.lines().map((l) => ({ id: l.id, qty: l.qty }));
     if (isEntrega() && (!val("r-street") || !val("r-number") || !val("r-bairro") || !val("r-city"))) {
       return;
     }
@@ -131,9 +137,7 @@
         city: val("r-city"),
         reference: val("r-ref"),
         deliveryAddress: address,
-        productId: NatalCart.PRODUCT.id,
-        productName: NatalCart.PRODUCT.name,
-        price: NatalCart.PRODUCT.price,
+        items,
       },
     };
     const total = money(NatalCart.total());
@@ -149,7 +153,7 @@
         const why = data.detail || data.error || "Não foi possível gravar a reserva.";
         throw new Error(why);
       }
-      NatalCart.write(0);
+      NatalCart.clear();
       document.getElementById("checkout-box").innerHTML = `
         <h2>Reserva confirmada</h2>
         <p>Pedido <strong>${esc(data.number)}</strong> recebido. Ele já aparece no painel.</p>

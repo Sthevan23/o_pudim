@@ -40,7 +40,11 @@
       if (logosEl) logosEl.innerHTML = logos.map(partnerCard).join("");
     }
     if (chipsEl) {
-      chipsEl.innerHTML = items.filter((p) => !p.logo).map(partnerCard).join("");
+      const chips = items.filter((p) => !p.logo);
+      chipsEl.innerHTML = chips.map(partnerCard).join("");
+      chipsEl.hidden = !chips.length;
+      const also = chipsEl.previousElementSibling;
+      if (also && also.classList.contains("partners__also")) also.hidden = !chips.length;
     }
   }
 
@@ -191,26 +195,44 @@
       bag.style.transform = "";
     });
   }
-  let natalQty = 1;
-  const natalQtyEl = document.getElementById("natal-qty");
-  const natalMinus = document.getElementById("natal-minus");
-  const natalPlus = document.getElementById("natal-plus");
-  function syncNatalQty() {
-    if (natalQtyEl) natalQtyEl.textContent = String(natalQty);
-    if (natalMinus) natalMinus.disabled = natalQty <= 1;
-    if (natalPlus) natalPlus.disabled = natalQty >= 20;
+  const natalBox = document.getElementById("natal-options");
+  if (natalBox) {
+    const money = (n) => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const qtys = {};
+    natalBox.innerHTML = NatalCart.PRODUCTS.map((p) => {
+      qtys[p.id] = 1;
+      return `<article class="natal-opt" data-id="${p.id}">
+        <img src="${p.image}" alt="${p.name}" loading="lazy">
+        <div class="natal-opt__body">
+          <h3>${p.name}</h3>
+          <p class="natal-opt__detail">${p.detail}</p>
+          <strong class="natal-opt__price">${money(p.price)}</strong>
+          <div class="natal__buy">
+            <div class="qty" role="group" aria-label="Quantidade">
+              <button type="button" class="qty__btn" data-act="minus" aria-label="Diminuir quantidade"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+              <strong class="qty__value" data-qty>1</strong>
+              <button type="button" class="qty__btn qty__btn--plus" data-act="plus" aria-label="Aumentar quantidade"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+            </div>
+            <button class="btn btn--primary" type="button" data-act="add">Adicionar à reserva</button>
+          </div>
+        </div>
+      </article>`;
+    }).join("");
+    natalBox.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-act]");
+      const card = btn && btn.closest(".natal-opt");
+      if (!card) return;
+      const id = card.dataset.id;
+      if (btn.dataset.act === "add") {
+        NatalCart.add(id, qtys[id]);
+        window.location.href = "reserva.html";
+        return;
+      }
+      qtys[id] = Math.max(1, Math.min(NatalCart.MAX, qtys[id] + (btn.dataset.act === "plus" ? 1 : -1)));
+      card.querySelector("[data-qty]").textContent = String(qtys[id]);
+      card.querySelector('[data-act="minus"]').disabled = qtys[id] <= 1;
+      card.querySelector('[data-act="plus"]').disabled = qtys[id] >= NatalCart.MAX;
+    });
+    natalBox.querySelectorAll('[data-act="minus"]').forEach((b) => { b.disabled = true; });
   }
-  natalMinus?.addEventListener("click", () => {
-    natalQty = Math.max(1, natalQty - 1);
-    syncNatalQty();
-  });
-  natalPlus?.addEventListener("click", () => {
-    natalQty = Math.min(20, natalQty + 1);
-    syncNatalQty();
-  });
-  syncNatalQty();
-  document.getElementById("natal-add")?.addEventListener("click", () => {
-    NatalCart.add(natalQty);
-    window.location.href = "reserva.html";
-  });
 })();
