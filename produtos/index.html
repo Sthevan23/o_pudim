@@ -68,6 +68,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#B9835A;touch-action:p
 .m .acct{font-size:15px;gap:10px}
 .m .tabs{top:36px;font-size:15px;width:180px;padding:6px 0}
 .m .shop{font-size:15px;bottom:22px;padding:10px 16px}
+.prc{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100 * var(--n));font-weight:600;font-size:calc(26 * var(--n));letter-spacing:.06em;white-space:nowrap;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.28)}
+.m .prc{font-size:18px;bottom:68px}
 .m .arr{width:48px;height:48px;bottom:12px}
 .m .arr.p{left:8px}.m .arr.nx{right:8px}
 .m .arr svg{width:24px;height:24px}
@@ -83,26 +85,27 @@ html,body{height:100%;margin:0;overflow:hidden;background:#B9835A;touch-action:p
   <div class="acct rise"><a href="../reserva">Carrinho</a><span class="sep">|</span><a href="../">Início</a></div>
  </header>
  <button class="arr p rise" id="prev" aria-label="Sabor anterior"><svg viewBox="0 0 28 28"><path d="M24 14H4M12 6l-8 8 8 8"/></svg></button>
+ <span class="prc rise" id="prc"></span>
  <a class="shop rise" id="shop" href="https://wa.me/553791194019" target="_blank" rel="noopener">PEÇA AGORA</a>
  <button class="arr nx rise" id="next" aria-label="Próximo sabor"><svg viewBox="0 0 28 28"><path d="M4 14h20M16 6l8 8-8 8"/></svg></button>
 </div>
 <script>
 (function(){
 var FL=[
- {name:'Avelã',bg:'#B9835A',img:'avela',fx:['ing-avela'],w:742,h:1816},
- {name:'Goiaba',bg:'#C4766E',img:'caju-goiabada',fx:['fruta-goiaba'],w:948,h:1805},
- {name:'Caramelo',bg:'#C99A55',img:'caramelo-salgado',fx:['ing-caramelo'],w:992,h:1970},
- {name:'Chocolate',bg:'#8E6446',img:'chocolate-biscoito',fx:['ing-bolacha'],w:339,h:900},
- {name:'Pudim',bg:'#D4A373',img:'donut',fx:['ing-pudim'],w:461,h:698},
- {name:'Ferrero',bg:'#A9743F',img:'ferrero-gold',fx:['ing-ferrero'],w:605,h:1376},
- {name:'Frutas Secas',bg:'#B58A5C',img:'frutas-secas',fx:['ing-secas'],w:1024,h:1211},
- {name:'Vermelhas',bg:'#D98A8A',img:'frutas-vermelhas',fx:['fruta-vermelhas','fruta-morango'],w:407,h:900},
- {name:'Icedim',bg:'#E0A64F',img:'icedim',fx:['ing-icedim'],w:648,h:1427},
- {name:'Lotus',bg:'#C4803F',img:'lotus',fx:['ing-lotus'],w:613,h:1340},
- {name:'Maracujá',bg:'#E0B03A',img:'maracuja',fx:['fruta-maracuja','fruta-manga'],w:819,h:981},
- {name:'Morango',bg:'#E79AA8',img:'morango',fx:['fruta-morango','fruta-vermelhas'],w:636,h:1378},
- {name:'Nozes',bg:'#C2A27A',img:'nozes',fx:['ing-nozes'],w:354,h:900},
- {name:'Oreo',bg:'#A58C76',img:'oreo',fx:['ing-chocolate'],w:645,h:1512},
+ {name:'Avelã',bg:'#B9835A',img:'avela',pr:'Picolé · R$ 16,90',fx:['ing-avela'],w:742,h:1816},
+ {name:'Goiaba',bg:'#C4766E',img:'caju-goiabada',pr:'Picolé · R$ 16,90',fx:['fruta-goiaba'],w:948,h:1805},
+ {name:'Caramelo',bg:'#C99A55',img:'caramelo-salgado',pr:'Picolé · R$ 16,90',fx:['ing-caramelo'],w:992,h:1970},
+ {name:'Chocolate',bg:'#8E6446',img:'chocolate-biscoito',pr:'Picolé · R$ 16,90',fx:['ing-bolacha'],w:339,h:900},
+ {name:'Pudim',bg:'#D4A373',img:'donut',pr:'Picolé · R$ 16,90',fx:['ing-pudim'],w:461,h:698},
+ {name:'Ferrero',bg:'#A9743F',img:'ferrero-gold',pr:'Picolé · R$ 16,90',fx:['ing-ferrero'],w:605,h:1376},
+ {name:'Frutas Secas',bg:'#B58A5C',img:'frutas-secas',pr:'Gelato · R$ 15,00',fx:['ing-secas'],w:1024,h:1211},
+ {name:'Vermelhas',bg:'#D98A8A',img:'frutas-vermelhas',pr:'Picolé · R$ 16,90',fx:['fruta-vermelhas','fruta-morango'],w:407,h:900},
+ {name:'Icedim',bg:'#E0A64F',img:'icedim',pr:'Geladinho · R$ 8,00',fx:['ing-icedim'],w:648,h:1427},
+ {name:'Lotus',bg:'#C4803F',img:'lotus',pr:'Picolé · R$ 16,90',fx:['ing-lotus'],w:613,h:1340},
+ {name:'Maracujá',bg:'#E0B03A',img:'maracuja',pr:'Gelato · R$ 15,00',fx:['fruta-maracuja','fruta-manga'],w:819,h:981},
+ {name:'Morango',bg:'#E79AA8',img:'morango',pr:'Picolé · R$ 16,90',fx:['fruta-morango','fruta-vermelhas'],w:636,h:1378},
+ {name:'Nozes',bg:'#C2A27A',img:'nozes',pr:'Picolé · R$ 16,90',fx:['ing-nozes'],w:354,h:900},
+ {name:'Oreo',bg:'#A58C76',img:'oreo',pr:'Picolé · R$ 16,90',fx:['ing-chocolate'],w:645,h:1512},
  {name:'Protein',bg:'#D2A878',img:'protein',fx:['ing-protein'],w:637,h:1001}
 ];
 var N=FL.length;
@@ -191,6 +194,7 @@ function placeUL(){
   ulE.style.width=((cur+1)/N*100)+'%';
   cnt.textContent=(cur+1<10?'0':'')+(cur+1)+' / '+N;
   document.body.style.background=FL[cur].bg;
+  var pe=document.getElementById('prc');if(pe)pe.textContent=FL[cur].pr||'';
   var sh=document.getElementById('shop');if(sh)sh.href='https://wa.me/553791194019?text='+encodeURIComponent('Olá! Gostaria de pedir o sabor '+FL[cur].name+'.');
 }
 
@@ -253,7 +257,7 @@ function start(){
   LN.forEach(function(n){
     B.L[n].animate([{transform:'translateX('+FAC[n]*W+'px)'},{transform:'translateX(0)'}],{duration:900,easing:ease,fill:'backwards'});
   });
-  ['.logo','.tabs','.acct','.arr.p','.shop','.arr.nx'].forEach(function(s,i){
+  ['.logo','.tabs','.acct','.arr.p','.prc','.shop','.arr.nx'].forEach(function(s,i){
     document.querySelector('.ui '+s).animate(
       [{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],
       {duration:1000,delay:250+i*80,easing:ease,fill:'backwards'});
