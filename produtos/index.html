@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sabores de picolé de pudim | O! Pudim</title>
-<meta name="description" content="Conheça os 14 sabores de picolé e pote de pudim artesanal da O! Pudim, em Lagoa da Prata, MG. Peça pelo WhatsApp.">
+<meta name="description" content="Conheça os 15 sabores de picolé e pote de pudim artesanal da O! Pudim, em Lagoa da Prata, MG. Peça pelo WhatsApp.">
 <link rel="canonical" href="https://opudim.com/produtos/">
 <meta name="theme-color" content="#5a3825">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="O! Pudim">
 <meta property="og:title" content="Sabores de picolé de pudim | O! Pudim">
-<meta property="og:description" content="14 sabores de picolé e pote de pudim artesanal. Peça pelo WhatsApp.">
+<meta property="og:description" content="15 sabores de picolé e pote de pudim artesanal. Peça pelo WhatsApp.">
 <meta property="og:url" content="https://opudim.com/produtos/">
 <meta property="og:image" content="https://opudim.com/products/morango.png">
 <link rel="icon" href="../products/favicon.png">
@@ -79,7 +79,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#B9835A;touch-action:p
 <div class="ui">
  <header class="hdr">
   <a class="logo rise" href="../" aria-label="O! Pudim — voltar ao site">O! Pudim</a>
-  <nav class="tabs rise" id="tabs"><span id="cnt">01 / 14</span><span class="ul" id="ul"></span></nav>
+  <nav class="tabs rise" id="tabs"><span id="cnt">01 / 15</span><span class="ul" id="ul"></span></nav>
   <div class="acct rise"><a href="../reserva.html">Carrinho</a><span class="sep">|</span><a href="../">Início</a></div>
  </header>
  <button class="arr p rise" id="prev" aria-label="Sabor anterior"><svg viewBox="0 0 28 28"><path d="M24 14H4M12 6l-8 8 8 8"/></svg></button>
@@ -90,18 +90,19 @@ html,body{height:100%;margin:0;overflow:hidden;background:#B9835A;touch-action:p
 (function(){
 var FL=[
  {name:'Avelã',bg:'#B9835A',img:'avela',fx:['ing-avela'],w:742,h:1816},
- {name:'Caju',bg:'#C4766E',img:'caju-goiabada',fx:['fruta-caju','fruta-goiaba'],w:948,h:1805},
+ {name:'Goiaba',bg:'#C4766E',img:'caju-goiabada',fx:['fruta-goiaba'],w:948,h:1805},
  {name:'Caramelo',bg:'#C99A55',img:'caramelo-salgado',fx:['ing-caramelo'],w:992,h:1970},
- {name:'Chocolate',bg:'#8E6446',img:'chocolate-biscoito',fx:['ing-chocolate'],w:339,h:900},
- {name:'Donut',bg:'#D4A373',img:'donut',fx:['ing-donut'],w:461,h:698},
- {name:'Ferrero',bg:'#A9743F',img:'ferrero-gold',fx:['ing-ferrero'],w:395,h:900},
- {name:'Frutas Secas',bg:'#B58A5C',img:'frutas-secas',fx:['ing-secas'],w:817,h:957},
+ {name:'Chocolate',bg:'#8E6446',img:'chocolate-biscoito',fx:['ing-bolacha'],w:339,h:900},
+ {name:'Pudim',bg:'#D4A373',img:'donut',fx:['ing-pudim'],w:461,h:698},
+ {name:'Ferrero',bg:'#A9743F',img:'ferrero-gold',fx:['ing-ferrero'],w:605,h:1376},
+ {name:'Frutas Secas',bg:'#B58A5C',img:'frutas-secas',fx:['ing-secas'],w:1024,h:1211},
  {name:'Vermelhas',bg:'#D98A8A',img:'frutas-vermelhas',fx:['fruta-vermelhas','fruta-morango'],w:407,h:900},
- {name:'Icedim',bg:'#E0A64F',img:'icedim',fx:['ing-icedim'],w:323,h:1213},
- {name:'Lotus',bg:'#C4803F',img:'lotus',fx:['ing-lotus'],w:412,h:900},
+ {name:'Icedim',bg:'#E0A64F',img:'icedim',fx:['ing-icedim'],w:648,h:1427},
+ {name:'Lotus',bg:'#C4803F',img:'lotus',fx:['ing-lotus'],w:613,h:1340},
  {name:'Maracujá',bg:'#E0B03A',img:'maracuja',fx:['fruta-maracuja','fruta-manga'],w:819,h:981},
- {name:'Morango',bg:'#E79AA8',img:'morango',fx:['fruta-morango','fruta-vermelhas'],w:399,h:900},
+ {name:'Morango',bg:'#E79AA8',img:'morango',fx:['fruta-morango','fruta-vermelhas'],w:636,h:1378},
  {name:'Nozes',bg:'#C2A27A',img:'nozes',fx:['ing-nozes'],w:354,h:900},
+ {name:'Oreo',bg:'#A58C76',img:'oreo',fx:['ing-chocolate'],w:645,h:1512},
  {name:'Protein',bg:'#D2A878',img:'protein',fx:['ing-protein'],w:637,h:1001}
 ];
 var N=FL.length;
@@ -114,8 +115,9 @@ var FR={
  'fruta-manga':{img:'fruta-manga',w:640,h:349},
  'ing-avela':{img:'ing-avela',w:640,h:396},
  'ing-caramelo':{img:'ing-caramelo',w:640,h:447},
+ 'ing-bolacha':{img:'ing-bolacha',w:640,h:472},
  'ing-chocolate':{img:'ing-chocolate',w:640,h:415},
- 'ing-donut':{img:'ing-donut',w:573,h:503},
+ 'ing-pudim':{img:'ing-pudim',w:532,h:390},
  'ing-ferrero':{img:'ing-ferrero',w:640,h:297},
  'ing-secas':{img:'ing-secas',w:618,h:366},
  'ing-icedim':{img:'ing-icedim',w:640,h:431},
