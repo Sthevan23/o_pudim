@@ -3,40 +3,54 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="O! Pudim — pudins artesanais, picolés e gelatos em Lagoa da Prata — MG. Peça pelo WhatsApp.">
-  <title>O! Pudim — pudins artesanais</title>
+  <meta name="description" content="O! Pudim — pudins artesanais, picolés de pudim e gelatos em Lagoa da Prata, MG. Reserva de Natal e pedidos pelo WhatsApp.">
+  <title>O! Pudim — pudim artesanal em Lagoa da Prata, MG</title>
+  <link rel="canonical" href="https://opudim.com/">
+  <meta name="theme-color" content="#5a3825">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="O! Pudim">
+  <meta property="og:title" content="O! Pudim — pudim artesanal em Lagoa da Prata, MG">
+  <meta property="og:description" content="Pudins artesanais, picolés de pudim e gelatos. Reserva de Natal e pedidos pelo WhatsApp.">
+  <meta property="og:url" content="https://opudim.com/">
+  <meta property="og:image" content="https://opudim.com/products/morango.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Bakery","name":"O! Pudim","url":"https://opudim.com/","image":"https://opudim.com/products/morango.png","logo":"https://opudim.com/products/logo.png","description":"Pudins artesanais, picolés de pudim e gelatos em Lagoa da Prata, MG.","telephone":"+55 37 99119-4019","servesCuisine":"Sobremesas","address":{"@type":"PostalAddress","addressLocality":"Lagoa da Prata","addressRegion":"MG","addressCountry":"BR"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"09:00","closes":"18:00"}],"sameAs":["https://www.instagram.com/opudimgold"]}
+  </script>
   <link rel="icon" href="products/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="style.css?v=29">
 </head>
 <body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <header class="header" id="header">
     <div class="container header__inner">
-      <button class="header__toggle" id="nav-toggle" aria-label="Abrir menu"><span></span><span></span></button>
-      <a href="#topo" class="brand" aria-label="O! Pudim">
+      <button class="header__toggle" id="nav-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav-menu"><span></span><span></span></button>
+      <a href="#conteudo" class="brand" aria-label="O! Pudim">
         <img src="products/logo.png" alt="O! Pudim" id="brand-logo">
       </a>
-      <nav class="header__nav" id="nav-menu">
+      <nav class="header__nav" id="nav-menu" aria-label="Principal">
         <a href="#natal" id="nav-natal">Natal</a>
         <a href="#sobre">Sobre nós</a>
         <a href="#sabores">Sabores</a>
         <a href="#parceiros">Parceiros</a>
         <a href="#galeria">Galeria</a>
-        <a href="https://share.google/5pfUO2awiASH7t7uI" target="_blank" rel="noopener">Avaliar</a>
+        <a href="https://share.google/5pfUO2awiASH7t7uI" target="_blank" rel="noopener">Avaliar<span class="sr-only"> (abre em nova aba)</span></a>
         <a href="#contato">Contato</a>
         <a class="btn btn--primary" href="#parceiros">Seja um parceiro</a>
       </nav>
       <a class="header__cart" href="reserva.html" data-cart-link id="header-cart" aria-label="Carrinho da reserva">
-        <i class="fa-solid fa-bag-shopping"></i>
+        <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
         <span class="header__cart-count" data-cart-count hidden>0</span>
       </a>
     </div>
   </header>
 
-  <main id="topo">
+  <main id="conteudo">
     <section class="hero">
       <div class="container hero__grid">
         <div class="reveal is-in">
@@ -49,7 +63,7 @@
           </div>
         </div>
         <div class="hero__photo reveal is-in">
-          <img src="products/morango.png" alt="O! Pudim" id="hero-image">
+          <img src="products/morango.png" alt="Picolé de pudim O! Pudim com morango" id="hero-image">
         </div>
       </div>
     </section>
@@ -128,7 +142,7 @@
             </ol>
             <p class="seed-bloom">Em poucas semanas você verá a natureza florescer.</p>
             <div class="seed-unmold">
-              <a class="seed-qr" href="https://linktr.ee/opudimgold" target="_blank" rel="noopener">
+              <a class="seed-qr" href="https://linktr.ee/opudimgold" target="_blank" rel="noopener" aria-label="Ver como desenformar O! Pudim (abre em nova aba)">
                 <img src="products/qr-desenformar.png" alt="QR para ver como desenformar O! Pudim">
               </a>
               <div>
@@ -152,7 +166,7 @@
 
     <section class="section about reveal" id="sobre">
       <div class="container about__grid">
-        <img src="products/lotus.png" alt="Produção artesanal" id="sobre-image">
+        <img src="products/lotus.png" alt="Picolé Lótus Biscoff artesanal da O! Pudim" id="sobre-image">
         <div>
           <p class="eyebrow">Sobre nós</p>
           <h2 class="section__title">Com Deus no centro, feito com carinho para você.</h2>
@@ -205,22 +219,11 @@
               <article class="partner-card"><img src="products/partners/taioba.png" alt="Restaurante do Taioba" loading="lazy"><p>Restaurante do Taioba</p></article>
               <article class="partner-card"><img src="products/partners/joaozinho.png" alt="Supermercados Joãozinho" loading="lazy"><p>Joãozinho</p></article>
               <article class="partner-card"><img src="products/partners/temmax.png" alt="Supermercado Temmax" loading="lazy"><p>Temmax</p></article>
-              <article class="partner-card"><img src="products/partners/meio-kilo.png" alt="Hamburgueria Meio Kilo" loading="lazy"><p>Meio Kilo</p></article>
               <article class="partner-card"><img src="products/partners/express-7.png" alt=".7 Express" loading="lazy"><p>.7 Express</p></article>
-              <article class="partner-card"><img src="products/partners/laut.png" alt="Läut" loading="lazy"><p>Läut</p></article>
+              <article class="partner-card"><img src="products/partners/fazenda-burguer.png" alt="Fazenda Burguer" loading="lazy"><p>Fazenda Burguer</p></article>
             </div>
-            <p class="partners__also">Também em</p>
-            <ul class="partners__chips" id="partners-pudins-chips">
-              <li>Restaurante 2002</li>
-              <li>Restaurante Predileto</li>
-              <li>Restaurante Tia Maria</li>
-              <li>Restaurante Sabor de Casa</li>
-              <li>Kenko</li>
-              <li>Suki</li>
-              <li>Texas</li>
-              <li>Barracão Burguer</li>
-              <li>Arena LBS</li>
-            </ul>
+            <p class="partners__also" hidden>Também em</p>
+            <ul class="partners__chips" id="partners-pudins-chips" hidden></ul>
           </article>
 
           <article class="partners__panel">
@@ -265,7 +268,7 @@
       <div class="container">
         <h2 class="section__title">Siga a gente no Instagram</h2>
         <p class="section__lead" style="margin-inline:auto">Novidades, bastidores e sabores da semana.</p>
-        <p style="margin-top:1.4rem"><a class="btn btn--primary" id="ig-link" href="https://www.instagram.com/opudimgold" target="_blank" rel="noopener"><i class="fab fa-instagram"></i> @opudimgold</a></p>
+        <p style="margin-top:1.4rem"><a class="btn btn--primary" id="ig-link" href="https://www.instagram.com/opudimgold" target="_blank" rel="noopener"><i class="fab fa-instagram" aria-hidden="true"></i> @opudimgold</a></p>
       </div>
     </section>
 
@@ -293,12 +296,12 @@
     © <span id="year"></span> O! Pudim · Lagoa da Prata — MG. Com Deus no centro.
   </footer>
 
-  <a class="wa-float" id="wa-float" href="#" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-  <div class="lightbox" id="lightbox" hidden></div>
+  <a class="wa-float" id="wa-float" href="#" target="_blank" rel="noopener" aria-label="Pedir pelo WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada" hidden></div>
 
   <script src="js/default-data.js?v=7"></script>
   <script src="js/storage.js?v=6"></script>
   <script src="js/cart.js?v=2"></script>
-  <script src="script.js?v=19"></script>
+  <script src="script.js?v=21"></script>
 </body>
 </html>

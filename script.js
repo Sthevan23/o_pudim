@@ -54,7 +54,6 @@
     const categories = Storage.getCategories();
     const catName = (id) => (categories.find((c) => c.id === id) || {}).name || "";
 
-    document.title = `Pudins artesanais | ${settings.name || "O! Pudim"}`;
     const logo = document.getElementById("brand-logo");
     if (logo && settings.logo) logo.src = settings.logo;
     const badge = document.getElementById("hero-badge");
@@ -105,7 +104,7 @@
 
     const gal = document.getElementById("gallery-grid");
     if (gal) {
-      gal.innerHTML = (Storage.getGallery() || []).map((src) => `<button data-lite="${src}"><img src="${src}" alt="" loading="lazy"></button>`).join("");
+      gal.innerHTML = (Storage.getGallery() || []).map((src) => `<button type="button" data-lite="${src}" aria-label="Ampliar foto da galeria"><img src="${src}" alt="" loading="lazy"></button>`).join("");
     }
 
     const reviews = document.getElementById("reviews-grid");
@@ -158,8 +157,18 @@
 
   const toggle = document.getElementById("nav-toggle");
   const menu = document.getElementById("nav-menu");
-  toggle?.addEventListener("click", () => menu.classList.toggle("is-open"));
-  menu?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => menu.classList.remove("is-open")));
+  const setMenu = (open) => {
+    menu.classList.toggle("is-open", open);
+    toggle?.setAttribute("aria-expanded", String(open));
+  };
+  toggle?.addEventListener("click", () => setMenu(!menu.classList.contains("is-open")));
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    setMenu(false);
+    const lb = document.getElementById("lightbox");
+    if (lb && !lb.hidden) lb.hidden = true;
+  });
+  menu?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
 
   const reveal = () => {
     const io = new IntersectionObserver((entries) => {

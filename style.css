@@ -4,7 +4,8 @@
   --c-secondary: #c58b5c;
   --c-cream: #f5e6d3;
   --c-text: #241a15;
-  --c-muted: #7a6558;
+  --c-muted: #6e5a4c;
+  --c-accent-text: #8a5528;
   --c-white: #ffffff;
   --c-line: rgba(90, 56, 37, 0.12);
   --font-display: "Playfair Display", Georgia, serif;
@@ -41,7 +42,7 @@ h1, h2, h3, p { margin: 0; }
   font-weight: 700;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--c-secondary);
+  color: var(--c-accent-text);
   margin-bottom: 0.7rem;
 }
 .section__title {
@@ -857,3 +858,11 @@ label { display: block; font-size: 0.88rem; font-weight: 600; color: var(--c-pri
 @media (prefers-reduced-motion: reduce) {
   .reveal, .card, .wa-float, .admin-page, .gift__bag, .gift__glow, .gift__shine { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
 }
+
+/* acessibilidade */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.skip-link { position: fixed; left: 0.8rem; top: -4rem; z-index: 1000; background: var(--c-primary); color: #fff; padding: 0.7rem 1rem; border-radius: 0.7rem; font-weight: 700; }
+.skip-link:focus { top: 0.8rem; }
+:focus-visible { outline: 3px solid var(--c-primary); outline-offset: 3px; border-radius: 0.4rem; }
+.btn--primary:focus-visible, .wa-float:focus-visible { outline-color: #fff; box-shadow: 0 0 0 3px var(--c-primary); }
+.field:focus-visible { outline-offset: 1px; }

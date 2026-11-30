@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /api/
+Disallow: /reserva.html
+Sitemap: https://opudim.com/sitemap.xml
