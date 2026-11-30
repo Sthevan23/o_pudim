@@ -18,6 +18,11 @@ Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteRule ^$ index.html [L]
+  # URL limpa: /reserva abre reserva.html e /reserva.html redireciona para /reserva
+  RewriteCond %{THE_REQUEST} \s/reserva\.html[\s?]
+  RewriteRule ^reserva\.html$ /reserva [R=301,L]
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^reserva$ reserva.html [L]
 </IfModule>
 
 <IfModule mod_headers.c>

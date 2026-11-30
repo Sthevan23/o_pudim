@@ -234,7 +234,7 @@
       const id = card.dataset.id;
       if (btn.dataset.act === "add") {
         NatalCart.add(id, qtys[id]);
-        window.location.href = "reserva.html";
+        window.location.href = "reserva";
         return;
       }
       qtys[id] = Math.max(1, Math.min(NatalCart.MAX, qtys[id] + (btn.dataset.act === "plus" ? 1 : -1)));
