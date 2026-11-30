@@ -60,8 +60,6 @@
     if (badge) badge.textContent = settings.heroBadge || "Receitas artesanais";
     const title = document.getElementById("hero-title");
     if (title && settings.tagline) title.textContent = settings.tagline;
-    const heroImg = document.getElementById("hero-image");
-    if (heroImg) heroImg.src = settings.banner || products[0]?.image || heroImg.src;
     const sobreImg = document.getElementById("sobre-image");
     if (sobreImg) sobreImg.src = settings.sobreImage || sobreImg.src;
     const t1 = document.getElementById("sobre-text-1");

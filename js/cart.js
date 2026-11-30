@@ -5,6 +5,7 @@ const NatalCart = (() => {
     { id: "p-natal", name: "Pudim Tradicional Família", price: 65, image: "products/natal-familia.png", detail: "1,1 kg · serve até 10 pessoas" },
     { id: "p-natal-baunilha", name: "Pudim de Fava de Baunilha Bourbon", price: 90, image: "products/natal-baunilha.jpg", detail: "1,1 L · serve até 10 pessoas" },
     { id: "p-natal-caramelo", name: "Pudim Tradicional com Caramelo & Flor de Sal", price: 70, image: "products/natal-caramelo-flor-de-sal.jpg", detail: "1,1 L · serve até 10 pessoas" },
+    { id: "p-natal-zero", name: "Pudim Zero Açúcar Família", price: 80, image: "products/pudim-zero-proteico-1100ml.jpg", detail: "1,1 L · zero adição de açúcares e proteico · serve até 10 pessoas" },
   ];
 
   const clamp = (n) => Math.max(0, Math.min(MAX, Number(n) || 0));

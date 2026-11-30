@@ -6,6 +6,7 @@ function pudim_natal_catalog(): array {
     'p-natal' => ['name' => 'Pudim Tradicional Família', 'price' => 65.00],
     'p-natal-baunilha' => ['name' => 'Pudim de Fava de Baunilha Bourbon', 'price' => 90.00],
     'p-natal-caramelo' => ['name' => 'Pudim Tradicional com Caramelo & Flor de Sal', 'price' => 70.00],
+    'p-natal-zero' => ['name' => 'Pudim Zero Açúcar Família', 'price' => 80.00],
   ];
 }
 
