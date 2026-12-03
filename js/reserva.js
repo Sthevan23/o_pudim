@@ -41,7 +41,7 @@
   }
 
   function isEntrega() {
-    return val("r-receive") === "Entrega";
+    return val("r-receive").startsWith("Entrega");
   }
 
   function toggleAddress() {
@@ -52,9 +52,16 @@
       const el = document.getElementById(id);
       if (!el) return;
       el.required = on;
-      if (on && id === "r-city" && !el.value.trim()) el.value = "Lagoa da Prata";
+      if (on && id === "r-city") {
+        const rec = val("r-receive");
+        const cidade = rec.endsWith("Divinópolis") ? "Divinópolis" : "Lagoa da Prata";
+        if (!el.value.trim() || el.dataset.auto !== "0") el.value = cidade;
+      }
     });
   }
+
+  const cityEl = document.getElementById("r-city");
+  if (cityEl) cityEl.addEventListener("input", () => { cityEl.dataset.auto = "0"; });
 
   function deliveryAddress() {
     if (!isEntrega()) return "";

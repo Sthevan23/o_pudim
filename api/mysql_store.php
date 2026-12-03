@@ -345,12 +345,12 @@ function pudim_create_reserva(PDO $pdo, array $reserva): array {
   $receive = trim((string) ($reserva['receiveMethod'] ?? ''));
   $pays = ['Pix', 'Cartão de débito', 'Cartão de crédito'];
   $dates = ['23/12/2026', '24/12/2026'];
-  $receives = ['Entrega', 'Retirada na .7 Express', 'Retirada no Restaurante do Taioba'];
+  $receives = ['Entrega', 'Entrega em Lagoa da Prata', 'Entrega em Divinópolis', 'Retirada na .7 Express', 'Retirada no Restaurante do Taioba'];
   if ($name === '' || strlen($phone) < 10 || !in_array($payment, $pays, true) || !in_array($date, $dates, true) || !in_array($receive, $receives, true)) {
     throw new InvalidArgumentException('Preencha todos os dados da reserva.');
   }
   $address = '';
-  if ($receive === 'Entrega') {
+  if (strpos($receive, 'Entrega') === 0) {
     $street = trim((string) ($reserva['street'] ?? ''));
     $num = trim((string) ($reserva['number'] ?? ''));
     $bairro = trim((string) ($reserva['neighborhood'] ?? ''));
