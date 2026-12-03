@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T00:00:00Z",
+  "title": "Design System: O! Pudim",
+  "extensions": {
+    "colorMeta": {
+      "chocolate-caramelizado": {"role":"primary","displayName":"Chocolate Caramelizado","canonical":"#5a3825","tonalRamp":["#1e120b","#2f1d12","#42291a","#5a3825","#7a5239","#a07a60","#cdb3a1","#efe4db"]},
+      "caramelo-dourado": {"role":"secondary","displayName":"Caramelo Dourado","canonical":"#c58b5c","tonalRamp":["#3b2514","#5e3b20","#8a5528","#a8703f","#c58b5c","#d8ac86","#ead0b8","#f7ebe0"]},
+      "papel-de-padaria": {"role":"neutral","displayName":"Papel de Padaria","canonical":"#fff9f5","tonalRamp":["#2a1f19","#4a3a30","#6e5a4c","#a8978a","#d9ccc2","#efe4db","#f8f0ea","#fff9f5"]}
+    },
+    "typographyMeta": {
+      "display": {"displayName":"Display","purpose":"Títulos de seção e marca em Playfair Display."},
+      "label": {"displayName":"Eyebrow","purpose":"Rótulo em caixa-alta acima de títulos."}
+    },
+    "shadows": [
+      {"name":"padrao","value":"0 18px 40px rgba(90,56,37,0.1)","purpose":"Cartões principais e carrinho."},
+      {"name":"leve","value":"0 10px 28px rgba(90,56,37,0.07)","purpose":"Cartões de produto em repouso."}
+    ],
+    "motion": [
+      {"name":"ease","value":"cubic-bezier(0.22, 1, 0.36, 1)","purpose":"Transições de botões e cartões (180–220ms)."}
+    ],
+    "breakpoints": [
+      {"name":"tablet","value":"900px"},
+      {"name":"mobile","value":"560px"}
+    ]
+  },
+  "components": [
+    {"name":"Primary Button","kind":"button","refersTo":"button-primary","description":"Ação principal em pílula chocolate.","html":"<button class=\"ds-btn-primary\">Reservar</button>","css":".ds-btn-primary{background:#5a3825;color:#fff;border:0;border-radius:999px;padding:.8rem 1.3rem;font:600 .92rem Manrope,system-ui,sans-serif;cursor:pointer;transition:transform 200ms cubic-bezier(.22,1,.36,1),box-shadow 200ms}.ds-btn-primary:hover{transform:translateY(-1px);box-shadow:0 18px 40px rgba(90,56,37,.1)}.ds-btn-primary:focus-visible{outline:3px solid #5a3825;outline-offset:3px}"},
+    {"name":"WhatsApp Button","kind":"button","refersTo":"button-whatsapp","description":"Pedido via WhatsApp; único uso de verde.","html":"<button class=\"ds-btn-wa\">Pedir no WhatsApp</button>","css":".ds-btn-wa{background:#25d366;color:#fff;border:0;border-radius:999px;padding:.8rem 1.3rem;font:600 .92rem Manrope,system-ui,sans-serif;cursor:pointer}.ds-btn-wa:focus-visible{outline:3px solid #5a3825;outline-offset:3px}"},
+    {"name":"Outline Button","kind":"button","refersTo":"button-outline","description":"Ação secundária.","html":"<button class=\"ds-btn-outline\">Ver produtos</button>","css":".ds-btn-outline{background:transparent;color:#5a3825;border:1px solid rgba(90,56,37,.25);border-radius:999px;padding:.8rem 1.3rem;font:600 .92rem Manrope,system-ui,sans-serif;cursor:pointer}.ds-btn-outline:hover{background:#f5e6d3}"},
+    {"name":"Product Card","kind":"card","refersTo":"card","description":"Cartão de sabor: foto 4/5, categoria, nome em serifa.","html":"<article class=\"ds-card\"><div class=\"ds-card-img\"></div><div class=\"ds-card-body\"><span class=\"ds-card-cat\">Pudim</span><h3>Ferrero Gold</h3><p>Pudim artesanal cremoso.</p></div></article>","css":".ds-card{background:#fff;border-radius:1.6rem;box-shadow:0 10px 28px rgba(90,56,37,.07);overflow:hidden;width:240px}.ds-card-img{aspect-ratio:4/5;background:#f5e6d3}.ds-card-body{padding:1rem 1.1rem 1.15rem}.ds-card-cat{font:400 .7rem Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#c58b5c}.ds-card h3{font:600 1.35rem 'Playfair Display',Georgia,serif;margin:.25rem 0 .35rem;color:#241a15}.ds-card p{margin:0;font:400 .9rem Manrope,sans-serif;color:#6e5a4c}"},
+    {"name":"Filter Chip","kind":"chip","refersTo":"button-outline","description":"Filtro de categoria; ativo em chocolate.","html":"<span class=\"ds-chip\">Todos</span> <span class=\"ds-chip ds-chip-on\">Pudins</span>","css":".ds-chip{display:inline-block;background:#fff;border:1px solid rgba(90,56,37,.12);border-radius:999px;padding:.5rem 1rem;font:600 .85rem Manrope,sans-serif;color:#5a3825}.ds-chip-on{background:#5a3825;color:#fff}"},
+    {"name":"Field","kind":"input","refersTo":"field","description":"Campo de formulário da reserva.","html":"<label class=\"ds-label\">Nome<input class=\"ds-field\" placeholder=\"Seu nome\"></label>","css":".ds-label{display:block;font:600 .88rem Manrope,sans-serif;color:#5a3825}.ds-field{display:block;width:100%;box-sizing:border-box;border:1px solid #e7d8cc;border-radius:.8rem;padding:.7rem .85rem;margin:.35rem 0 .85rem;background:#fff;font:inherit}.ds-field:focus-visible{outline:3px solid #5a3825;outline-offset:3px}"},
+    {"name":"Eyebrow + Title","kind":"custom","description":"Par rótulo caixa-alta e título serifado que abre cada seção.","html":"<p class=\"ds-eyebrow\">Reserva de Natal</p><h2 class=\"ds-title\">Seu pudim de Natal</h2>","css":".ds-eyebrow{margin:0 0 .7rem;font:700 .72rem Manrope,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#8a5528}.ds-title{margin:0;font:600 2.2rem/1.12 'Playfair Display',Georgia,serif;color:#241a15}"}
+  ],
+  "narrative": {
+    "northStar": "A Vitrine da Confeitaria",
+    "overview": "Uma vitrine de confeitaria artesanal: fundo de papel creme, calda de caramelo como única temperatura de cor e o produto fotografado como protagonista.",
+    "keyCharacteristics": ["Paleta monocromática quente","Serifa para título, sans para o resto","Cantos grandes e botões em pílula","Sombras tingidas de marrom","Verde só no WhatsApp","Vinho só no Natal"],
+    "rules": [
+      {"name":"A Regra da Calda","body":"Todo cinza é um marrom.","section":"colors"},
+      {"name":"A Regra do Verde Único","body":"Verde só aparece no WhatsApp.","section":"colors"},
+      {"name":"A Regra da Serifa Rara","body":"Playfair só em títulos e nomes de sabor.","section":"typography"},
+      {"name":"A Regra da Sombra Quente","body":"Sombra sempre em rgba(90,56,37,…) com baixa opacidade.","section":"elevation"}
+    ],
+    "dos": ["Do deixar a foto do produto dominar o cartão e a seção.","Do manter o foco visível (3px chocolate) e respeitar prefers-reduced-motion.","Do manter o caminho para WhatsApp/reserva sempre à vista."],
+    "donts": ["Don't usar cinza neutro, preto puro ou sombra fria.","Don't usar verde fora do WhatsApp.","Don't usar cantos retos ou serifa em botões e formulários."]
+  }
+}
