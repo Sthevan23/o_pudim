@@ -40,28 +40,80 @@
     return `<div class="resumo">${rows.map(([k, v]) => `<div><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("")}</div>`;
   }
 
+  // Regras de recebimento. Padrão local (seguro, sem Divinópolis); o servidor
+  // (api/data.php?action=natal_options) é a fonte e substitui isto ao responder.
+  let zonas = [
+    { value: "Entrega em Lagoa da Prata", tipo: "entrega", cidades: ["Lagoa da Prata"], datas: null },
+    { value: "Retirada na .7 Express", tipo: "retirada", cidades: [], datas: null },
+    { value: "Retirada no Restaurante do Taioba", tipo: "retirada", cidades: [], datas: null },
+  ];
+
+  const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  const zonaAtual = () => zonas.find((z) => z.value === val("r-receive")) || null;
+  const zonaVale = (z, date) => !z.datas || !date || z.datas.includes(date);
+
   function isEntrega() {
-    return val("r-receive").startsWith("Entrega");
+    const z = zonaAtual();
+    return !!z && z.tipo === "entrega";
+  }
+
+  function cidadeCanonica(z, city) {
+    const want = norm(city);
+    return (z.cidades || []).find((c) => norm(c) === want) || "";
+  }
+
+  // Mantém no select só as opções válidas para a data de entrega escolhida.
+  function syncReceiveOptions() {
+    const sel = document.getElementById("r-receive");
+    const date = val("r-date");
+    zonas.forEach((z) => {
+      const existing = Array.from(sel.options).find((o) => o.value === z.value);
+      const show = zonaVale(z, date);
+      if (show && !existing) {
+        const o = document.createElement("option");
+        o.value = z.value;
+        o.textContent = z.value;
+        const lastEntrega = Array.from(sel.options).filter((x) => x.value.startsWith("Entrega")).pop();
+        if (z.tipo === "entrega" && lastEntrega) lastEntrega.after(o);
+        else sel.appendChild(o);
+      } else if (!show && existing) {
+        existing.remove();
+      }
+    });
+    if (sel.value && !zonaAtual()) sel.value = "";
+    toggleAddress();
   }
 
   function toggleAddress() {
     const box = document.getElementById("r-address-block");
+    const z = zonaAtual();
     const on = isEntrega();
     box.hidden = !on;
     ["r-street", "r-number", "r-bairro", "r-city"].forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
       el.required = on;
-      if (on && id === "r-city") {
-        const rec = val("r-receive");
-        const cidade = rec.endsWith("Divinópolis") ? "Divinópolis" : "Lagoa da Prata";
-        if (!el.value.trim() || el.dataset.auto !== "0") el.value = cidade;
-      }
     });
+    const cityEl = document.getElementById("r-city");
+    if (cityEl && on && z) {
+      const unica = z.cidades.length === 1;
+      cityEl.readOnly = unica;
+      if (unica || !cidadeCanonica(z, cityEl.value)) cityEl.value = z.cidades[0];
+    } else if (cityEl) {
+      cityEl.readOnly = false;
+    }
   }
 
-  const cityEl = document.getElementById("r-city");
-  if (cityEl) cityEl.addEventListener("input", () => { cityEl.dataset.auto = "0"; });
+  async function carregarOpcoes() {
+    try {
+      const res = await fetch("api/data.php?action=natal_options", { cache: "no-store" });
+      const data = await res.json();
+      if (res.ok && data.ok && Array.isArray(data.options) && data.options.length) {
+        zonas = data.options;
+      }
+    } catch (e) { /* mantém o padrão local */ }
+    syncReceiveOptions();
+  }
 
   function deliveryAddress() {
     if (!isEntrega()) return "";
@@ -113,18 +165,31 @@
     render();
   });
   document.getElementById("r-receive").addEventListener("change", toggleAddress);
-  toggleAddress();
+  document.getElementById("r-date").addEventListener("change", syncReceiveOptions);
+  syncReceiveOptions();
+  carregarOpcoes();
 
   document.getElementById("reserva-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const qty = NatalCart.count();
     if (qty < 1) return;
     const items = NatalCart.lines().map((l) => ({ id: l.id, qty: l.qty }));
-    if (isEntrega() && (!val("r-street") || !val("r-number") || !val("r-bairro") || !val("r-city"))) {
-      return;
-    }
     const btn = document.getElementById("reserva-submit");
     const msg = document.getElementById("reserva-msg");
+    const refuse = (text) => { msg.hidden = false; msg.textContent = text; };
+    const zona = zonaAtual();
+    if (!zona || !zonaVale(zona, val("r-date"))) {
+      refuse("Esta opção de recebimento não está disponível para a data escolhida.");
+      return;
+    }
+    if (zona.tipo === "entrega") {
+      if (!val("r-street") || !val("r-number") || !val("r-bairro") || !val("r-city")) return;
+      if (!cidadeCanonica(zona, val("r-city"))) {
+        refuse(`A cidade informada não é atendida na opção "${zona.value}".`);
+        return;
+      }
+      document.getElementById("r-city").value = cidadeCanonica(zona, val("r-city"));
+    }
     btn.disabled = true;
     msg.hidden = true;
     const address = deliveryAddress();
@@ -158,7 +223,9 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
         const why = data.detail || data.error || "Não foi possível gravar a reserva.";
-        throw new Error(why);
+        const err = new Error(why);
+        err.validation = res.status === 400;
+        throw err;
       }
       NatalCart.clear();
       document.getElementById("checkout-box").innerHTML = `
@@ -168,6 +235,11 @@
         <p style="margin-top:1rem"><a class="btn btn--primary" href="index.html">Voltar ao site</a></p>`;
       render();
     } catch (err) {
+      if (err && err.validation) {
+        refuse(err.message);
+        btn.disabled = false;
+        return;
+      }
       window.open(Storage.waLink(reservaWhatsApp(payload.reserva, qty, total, address)), "_blank", "noopener");
       msg.hidden = false;
       msg.textContent = "Não deu para gravar no painel. Abrimos o WhatsApp com a reserva para não perder o pedido.";

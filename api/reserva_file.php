@@ -211,19 +211,21 @@ function pudim_file_build_reserva(array $reserva): array {
   $receive = trim((string) ($reserva['receiveMethod'] ?? ''));
   $pays = ['Pix', 'Cartão de débito', 'Cartão de crédito'];
   $dates = ['23/12/2026', '24/12/2026'];
-  $receives = ['Entrega', 'Entrega em Lagoa da Prata', 'Entrega em Divinópolis', 'Retirada na .7 Express', 'Retirada no Restaurante do Taioba'];
-  if ($name === '' || strlen($phone) < 10 || !in_array($payment, $pays, true) || !in_array($date, $dates, true) || !in_array($receive, $receives, true)) {
+  if ($name === '' || strlen($phone) < 10 || !in_array($payment, $pays, true) || !in_array($date, $dates, true)) {
     throw new InvalidArgumentException('Preencha todos os dados da reserva.');
   }
   $address = '';
-  if (strpos($receive, 'Entrega') === 0) {
+  $rule = pudim_natal_check_receive($receive, $date, (string) ($reserva['city'] ?? ''));
+  if ($rule['tipo'] === 'entrega') {
     $street = trim((string) ($reserva['street'] ?? ''));
     $num = trim((string) ($reserva['number'] ?? ''));
     $bairro = trim((string) ($reserva['neighborhood'] ?? ''));
-    $city = trim((string) ($reserva['city'] ?? ''));
-    if ($street === '' || $num === '' || $bairro === '' || $city === '') {
+    if ($street === '' || $num === '' || $bairro === '') {
       throw new InvalidArgumentException('Preencha o endereço de entrega (rua, número, bairro e cidade).');
     }
+    // Endereço montado no servidor com a cidade canônica; ignora o texto pronto vindo do navegador.
+    $reserva['city'] = $rule['cidade'];
+    $reserva['deliveryAddress'] = '';
     $address = pudim_file_format_address($reserva);
   }
   $total = $resolved['total'];

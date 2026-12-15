@@ -68,6 +68,11 @@ if ($method === 'GET') {
     json_out(['ok' => true, 'partners' => pudim_load_partners()]);
   }
 
+  if ($action === 'natal_options') {
+    header('Cache-Control: no-store, max-age=0');
+    json_out(['ok' => true, 'options' => pudim_natal_receive_options()]);
+  }
+
   $pdo = db_or_fail();
   $password = get_password_header();
 
