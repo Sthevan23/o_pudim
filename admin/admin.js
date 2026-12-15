@@ -619,6 +619,56 @@ document.getElementById("btn-refresh-orders")?.addEventListener("click", async (
   }
 });
 
+function reservaAddress(o) {
+  if (o.deliveryAddress) return o.deliveryAddress;
+  const parts = String(o.notes || "").split(" · ");
+  return parts.length > 4 ? parts.slice(4).join(" · ") : "";
+}
+
+function exportReservas() {
+  if (typeof XLSX === "undefined") { toast("Não foi possível carregar o gerador de Excel"); return; }
+  const list = sortOrdersNewestFirst(Storage.getOrders()).filter((o) => o.kind === "natal" || String(o.number || "").startsWith("NT"));
+  if (!list.length) { toast("Nenhuma reserva para exportar"); return; }
+  const rows = list.map((o) => ({
+    "Nº": o.number || "",
+    "Feita em": formatDate(orderWhen(o)),
+    "Cliente": o.clientName || "",
+    "WhatsApp": prettyPhone(o.clientWhatsapp),
+    "Itens": (o.items || []).map((i) => `${i.qty}x ${i.name}`).join(" + "),
+    "Qtd": (o.items || []).reduce((s, i) => s + Number(i.qty || 0), 0),
+    "Total (R$)": Number(o.total || 0),
+    "Pagamento": o.payment || "",
+    "Data de entrega": o.desiredDate || "",
+    "Como receber": o.receiveMethod || "",
+    "Endereço": reservaAddress(o),
+    "Status": STATUS_LABELS[o.status] || o.status || "",
+  }));
+  const ativos = list.filter((o) => o.status !== "cancelado");
+  const prod = {};
+  ativos.forEach((o) => (o.items || []).forEach((i) => {
+    const k = `${o.desiredDate || "—"}||${i.name}`;
+    prod[k] = (prod[k] || 0) + Number(i.qty || 0);
+  }));
+  const producao = Object.entries(prod).map(([k, qtd]) => {
+    const [data, produto] = k.split("||");
+    return { "Data de entrega": data, "Produto": produto, "Quantidade": qtd };
+  }).sort((a, b) => a["Data de entrega"].localeCompare(b["Data de entrega"]) || a["Produto"].localeCompare(b["Produto"], "pt-BR"));
+  producao.push({ "Data de entrega": "", "Produto": "TOTAL (sem canceladas)", "Quantidade": producao.reduce((s, r) => s + r["Quantidade"], 0) });
+  const wb = XLSX.utils.book_new();
+  const ws1 = XLSX.utils.json_to_sheet(rows);
+  ws1["!cols"] = [10, 18, 26, 17, 50, 6, 11, 18, 14, 30, 50, 14].map((wch) => ({ wch }));
+  const ws2 = XLSX.utils.json_to_sheet(producao);
+  ws2["!cols"] = [16, 48, 12].map((wch) => ({ wch }));
+  XLSX.utils.book_append_sheet(wb, ws1, "Reservas");
+  XLSX.utils.book_append_sheet(wb, ws2, "Produção");
+  const d = new Date();
+  const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  XLSX.writeFile(wb, `reservas-natal-${stamp}.xlsx`);
+  toast(`${rows.length} reserva(s) exportada(s)`);
+}
+
+document.getElementById("btn-export-reservas")?.addEventListener("click", exportReservas);
+
 initOrderFilters();
 window.viewOrder = viewOrder;
 window.closeOrderModal = closeOrderModal;
