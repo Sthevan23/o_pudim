@@ -204,6 +204,24 @@ const Storage = (() => {
     return res;
   }
 
+  async function deleteOrderAsync(id) {
+    const res = await postAction({ action: 'delete_order', id, password: adminPassword() });
+    const data = getData();
+    data.orders = (data.orders || []).filter((x) => String(x.id) !== String(id));
+    data.finance = (data.finance || []).filter((f) => String(f.orderId) !== String(id));
+    setMemory(data);
+    return res;
+  }
+
+  async function updateOrderAsync(id, order) {
+    const res = await postAction({ action: 'update_order', id, order, password: adminPassword() });
+    const data = getData();
+    const o = (data.orders || []).find((x) => String(x.id) === String(id));
+    if (o && res.order) Object.assign(o, res.order);
+    setMemory(data);
+    return res;
+  }
+
   async function uploadImage(file, folder) {
     const form = new FormData();
     form.append('image', file);
@@ -301,7 +319,7 @@ const Storage = (() => {
 
   return {
     API, loadCatalog, loginAsync, initCloud, saveProductAsync, deleteProductAsync,
-    setProductActiveAsync, saveAllAsync, createOrderAsync, setOrderStatusAsync,
+    setProductActiveAsync, saveAllAsync, createOrderAsync, setOrderStatusAsync, deleteOrderAsync, updateOrderAsync,
     uploadImage, publishCatalogAsync, getVisitStatsAsync, pingVisit,
     savePartnersAsync, getPartners,
     getData, getSettings, getProducts, getAllProducts, getCategories,

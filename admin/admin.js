@@ -151,6 +151,8 @@ function orderRow(o) {
       <td data-label="Ações">
         <div class="table__actions">
           <button type="button" class="btn--icon edit" data-view-order="${id}" title="Ver detalhes"><i class="fas fa-eye"></i></button>
+          <button type="button" class="btn--icon edit" data-edit-order="${id}" title="Editar pedido"><i class="fas fa-pen"></i></button>
+          <button type="button" class="btn--icon delete" data-delete-order="${id}" title="Apagar pedido"><i class="fas fa-trash"></i></button>
         </div>
       </td>
     </tr>`;
@@ -258,11 +260,89 @@ function viewOrder(id) {
         </select>
       </div>
       <div class="modal__actions">
+        <button type="button" class="btn btn--danger" data-delete-order="${escapeHtml(order.id)}"><i class="fas fa-trash"></i> Apagar</button>
+        <button type="button" class="btn btn--secondary" data-edit-order="${escapeHtml(order.id)}"><i class="fas fa-pen"></i> Editar</button>
         <button type="button" class="btn btn--secondary" id="order-modal-close">Fechar</button>
       </div>
     </div>
   `;
   document.getElementById("order-modal").classList.add("active");
+}
+
+const NATAL_PAYMENTS = ["Pix", "Cartão de débito", "Cartão de crédito"];
+const NATAL_DATES = ["23/12/2026", "24/12/2026"];
+
+function editOrder(id) {
+  const order = Storage.getOrders().find((o) => String(o.id) === String(id));
+  const box = document.getElementById("order-modal-box");
+  if (!order || !box) return;
+  const isReserva = String(order.id).startsWith("rn-");
+  const opt = (list, cur) => list.map((v) => `<option value="${escapeHtml(v)}" ${v === cur ? "selected" : ""}>${escapeHtml(v)}</option>`).join("");
+  const curItems = {};
+  (order.items || []).forEach((i) => { curItems[i.productId || ""] = Number(i.qty) || 0; });
+  const natal = typeof NatalCart !== "undefined" ? NatalCart.PRODUCTS : [];
+  const itemsHtml = isReserva ? `
+      <h4><i class="fas fa-ice-cream"></i> Itens (quantidade 0 remove)</h4>
+      ${natal.map((p) => `<div class="form-group"><label>${escapeHtml(p.name)} — ${money(p.price)}</label>
+        <input type="number" min="0" max="20" data-edit-item="${escapeHtml(p.id)}" value="${curItems[p.id] || 0}"></div>`).join("")}` : "";
+  const reservaFields = isReserva ? `
+      <div class="form-group"><label>Pagamento</label><select id="eo-pay">${opt(NATAL_PAYMENTS, order.payment)}</select></div>
+      <div class="form-group"><label>Data de entrega</label><select id="eo-date">${opt(NATAL_DATES, order.desiredDate)}</select></div>
+      <div class="form-group"><label>Como receber</label><input id="eo-receive" value="${escapeHtml(order.receiveMethod || "")}"></div>
+      <div class="form-group"><label>Endereço</label><input id="eo-address" value="${escapeHtml(order.deliveryAddress || reservaAddress(order))}"></div>` : `
+      <div class="form-group"><label>Observações</label><textarea id="eo-notes" rows="3">${escapeHtml(order.notes || "")}</textarea></div>`;
+  box.innerHTML = `
+    <h3>Editar pedido ${escapeHtml(order.number || "")}</h3>
+    <form id="edit-order-form" data-id="${escapeHtml(order.id)}">
+      <div class="form-group"><label>Nome do cliente</label><input id="eo-name" required value="${escapeHtml(order.clientName || "")}"></div>
+      <div class="form-group"><label>WhatsApp</label><input id="eo-phone" required inputmode="tel" value="${escapeHtml(order.clientWhatsapp || "")}"></div>
+      ${reservaFields}
+      ${itemsHtml}
+      ${isReserva ? `<p class="order-detail__notes">O total é recalculado pelo servidor com os preços do cardápio de Natal.</p>` : ""}
+      <div class="modal__actions">
+        <button type="button" class="btn btn--secondary" data-view-order="${escapeHtml(order.id)}">Cancelar</button>
+        <button type="submit" class="btn btn--primary">Salvar alterações</button>
+      </div>
+    </form>`;
+  document.getElementById("order-modal").classList.add("active");
+}
+
+async function saveEditedOrder(form) {
+  const id = form.dataset.id;
+  const isReserva = String(id).startsWith("rn-");
+  const val = (sel) => (document.getElementById(sel)?.value || "").trim();
+  const order = { clientName: val("eo-name"), clientWhatsapp: val("eo-phone") };
+  if (isReserva) {
+    Object.assign(order, {
+      payment: val("eo-pay"), desiredDate: val("eo-date"), receiveMethod: val("eo-receive"), deliveryAddress: val("eo-address"),
+      items: [...form.querySelectorAll("[data-edit-item]")].map((i) => ({ id: i.dataset.editItem, qty: Number(i.value) || 0 })).filter((i) => i.qty > 0),
+    });
+    if (!order.items.length) { toast("Deixe ao menos um pudim no pedido"); return; }
+  } else {
+    order.notes = val("eo-notes");
+  }
+  try {
+    await Storage.updateOrderAsync(id, order);
+    toast("Pedido atualizado");
+    renderAll();
+    viewOrder(id);
+  } catch (err) {
+    toast(err.message || "Não foi possível salvar o pedido");
+  }
+}
+
+async function removeOrder(id) {
+  const order = Storage.getOrders().find((o) => String(o.id) === String(id));
+  const label = order ? `${order.number || ""} de ${order.clientName || "cliente"}` : "este pedido";
+  if (!window.confirm(`Apagar o pedido ${label}? Isso não pode ser desfeito.`)) return;
+  try {
+    await Storage.deleteOrderAsync(id);
+    closeOrderModal();
+    renderAll();
+    toast("Pedido apagado");
+  } catch (err) {
+    toast(err.message || "Não foi possível apagar o pedido");
+  }
 }
 
 function initOrderFilters() {
@@ -600,8 +680,19 @@ document.body.addEventListener("click", (e) => {
     return;
   }
   if (e.target.closest("a[href]")) return;
+  const edit = e.target.closest("[data-edit-order]");
+  if (edit) { editOrder(edit.dataset.editOrder); return; }
+  const del = e.target.closest("[data-delete-order]");
+  if (del) { removeOrder(del.dataset.deleteOrder); return; }
   const view = e.target.closest("[data-view-order]");
   if (view) viewOrder(view.dataset.viewOrder);
+});
+
+document.body.addEventListener("submit", (e) => {
+  const form = e.target.closest("#edit-order-form");
+  if (!form) return;
+  e.preventDefault();
+  saveEditedOrder(form);
 });
 
 document.getElementById("order-modal")?.addEventListener("click", (e) => {

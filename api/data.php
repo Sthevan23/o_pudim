@@ -36,6 +36,7 @@ if (
 require_once __DIR__ . '/mysql_store.php';
 require_once __DIR__ . '/reserva_file.php';
 require_once __DIR__ . '/partners_store.php';
+require_once __DIR__ . '/orders_admin.php';
 
 function json_out($payload, int $code = 200): void {
   http_response_code($code);
@@ -200,6 +201,31 @@ if ($method === 'POST') {
       }
     } catch (Throwable $e) { /* arquivo já atualizou */ }
     json_out(['ok' => true, 'id' => $orderId, 'status' => $status]);
+  }
+
+  if ($actionName === 'delete_order' || $actionName === 'update_order') {
+    $admPass = get_password_header() ?: (string) ($body['password'] ?? '');
+    if (!pudim_admin_password_ok($admPass)) json_out(['error' => 'Senha inválida'], 401);
+    $orderId = trim((string) ($body['id'] ?? ''));
+    if ($orderId === '') json_out(['error' => 'Pedido inválido'], 400);
+    if ($actionName === 'delete_order') {
+      if (!pudim_admin_delete_order($orderId)) json_out(['error' => 'Pedido não encontrado'], 404);
+      json_out(['ok' => true, 'id' => $orderId]);
+    }
+    $patch = is_array($body['order'] ?? null) ? $body['order'] : [];
+    try {
+      if (pudim_admin_is_reserva($orderId)) {
+        $row = pudim_admin_update_reserva($orderId, $patch);
+        if ($row === null) json_out(['error' => 'Pedido não encontrado'], 404);
+        json_out(['ok' => true, 'order' => $row]);
+      }
+      if (!pudim_admin_update_plain_order($orderId, $patch)) json_out(['error' => 'Pedido não encontrado ou sem alterações'], 404);
+      json_out(['ok' => true, 'order' => ['id' => $orderId] + $patch]);
+    } catch (InvalidArgumentException $e) {
+      json_out(['error' => $e->getMessage()], 400);
+    } catch (Throwable $e) {
+      json_out(['error' => 'Não foi possível salvar o pedido.', 'detail' => $e->getMessage()], 500);
+    }
   }
 
   if ($actionName === 'save_partners') {

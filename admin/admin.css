@@ -488,3 +488,5 @@ th { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
   .btn--sm { flex: 1; }
 }
 body.sidebar-open { overflow: hidden; }
+.btn--icon.delete { background: #fbe9e7; color: var(--danger); }
+.btn--icon.delete:hover { background: var(--danger); color: #fff; }

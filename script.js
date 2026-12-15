@@ -8,7 +8,7 @@
   function productCard(product, categoryName) {
     return `
       <article class="card">
-        <img src="${product.image || "products/morango.png"}" alt="${product.name}" loading="lazy">
+        <img src="${product.image || "products/morango.png"}" alt="${product.name} — O! Pudim, Lagoa da Prata" loading="lazy">
         <div class="card__body">
           <p class="card__cat">${categoryName || ""}</p>
           <h3>${product.name}</h3>
@@ -99,6 +99,21 @@
     const best = products.filter((p) => p.bestSeller || p.featured).slice(0, 6);
     const bestGrid = document.getElementById("bestsellers-grid");
     if (bestGrid) bestGrid.innerHTML = best.map((p) => productCard(p, catName(p.categoryId))).join("");
+
+    // Dados estruturados do cardápio para o Google (sem preço: o site esconde os valores)
+    let ld = document.getElementById("ld-menu");
+    if (!ld) { ld = document.createElement("script"); ld.type = "application/ld+json"; ld.id = "ld-menu"; document.head.appendChild(ld); }
+    const abs = (p) => new URL(p, location.href).href;
+    ld.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: "Cardápio O! Pudim",
+      itemListElement: products.filter((p) => p.active !== false).map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: { "@type": "Product", name: p.name, description: p.description || "", image: p.image ? abs(p.image) : undefined, brand: { "@type": "Brand", name: "O! Pudim" } },
+      })),
+    });
 
     const gal = document.getElementById("gallery-grid");
     if (gal) {
