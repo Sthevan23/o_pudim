@@ -716,11 +716,22 @@ function reservaAddress(o) {
   return parts.length > 4 ? parts.slice(4).join(" · ") : "";
 }
 
+// O endereço é gravado como "Rua, nº · Bairro · Cidade · Complemento · Ref.: ..." (nessa ordem).
+function splitAddress(text) {
+  const parts = String(text || "").split(" · ").map((p) => p.trim()).filter(Boolean);
+  if (!parts.length) return { rua: "", bairro: "", cidade: "", comp: "", ref: "" };
+  const rest = parts.slice(3);
+  const ref = rest.filter((p) => /^ref\.?:/i.test(p)).map((p) => p.replace(/^ref\.?:\s*/i, "")).join(" · ");
+  return { rua: parts[0] || "", bairro: parts[1] || "", cidade: parts[2] || "", comp: rest.filter((p) => !/^ref\.?:/i.test(p)).join(" · "), ref };
+}
+
 function exportReservas() {
   if (typeof XLSX === "undefined") { toast("Não foi possível carregar o gerador de Excel"); return; }
   const list = sortOrdersNewestFirst(Storage.getOrders()).filter((o) => o.kind === "natal" || String(o.number || "").startsWith("NT"));
   if (!list.length) { toast("Nenhuma reserva para exportar"); return; }
-  const rows = list.map((o) => ({
+  const rows = list.map((o) => {
+    const ad = splitAddress(reservaAddress(o));
+    return {
     "Nº": o.number || "",
     "Feita em": formatDate(orderWhen(o)),
     "Cliente": o.clientName || "",
@@ -731,9 +742,14 @@ function exportReservas() {
     "Pagamento": o.payment || "",
     "Data de entrega": o.desiredDate || "",
     "Como receber": o.receiveMethod || "",
-    "Endereço": reservaAddress(o),
+    "Rua e número": ad.rua,
+    "Bairro": ad.bairro,
+    "Cidade": ad.cidade,
+    "Complemento": ad.comp,
+    "Referência": ad.ref,
     "Status": STATUS_LABELS[o.status] || o.status || "",
-  }));
+    };
+  });
   const ativos = list.filter((o) => o.status !== "cancelado");
   const prod = {};
   ativos.forEach((o) => (o.items || []).forEach((i) => {
@@ -747,7 +763,7 @@ function exportReservas() {
   producao.push({ "Data de entrega": "", "Produto": "TOTAL (sem canceladas)", "Quantidade": producao.reduce((s, r) => s + r["Quantidade"], 0) });
   const wb = XLSX.utils.book_new();
   const ws1 = XLSX.utils.json_to_sheet(rows);
-  ws1["!cols"] = [10, 18, 26, 17, 50, 6, 11, 18, 14, 30, 50, 14].map((wch) => ({ wch }));
+  ws1["!cols"] = [10, 18, 26, 17, 50, 6, 11, 18, 14, 30, 32, 22, 18, 20, 28, 14].map((wch) => ({ wch }));
   const ws2 = XLSX.utils.json_to_sheet(producao);
   ws2["!cols"] = [16, 48, 12].map((wch) => ({ wch }));
   XLSX.utils.book_append_sheet(wb, ws1, "Reservas");
