@@ -65,7 +65,7 @@ function pudim_admin_clean_reserva_patch(array $p): array {
   foreach (is_array($p['items'] ?? null) ? $p['items'] : [] as $it) {
     if (is_array($it)) $items[] = ['id' => (string) ($it['id'] ?? $it['productId'] ?? ''), 'qty' => $it['qty'] ?? 0];
   }
-  $resolved = pudim_natal_resolve_items(['items' => $items ?: [['id' => '', 'qty' => 0]]]);
+  $resolved = pudim_natal_resolve_items(['items' => $items ?: [['id' => '', 'qty' => 0]]], true);
   return [
     'name' => $cut($name, 190), 'phone' => $phone, 'payment' => $payment, 'date' => $date,
     'receive' => $cut($receive, 120), 'address' => $cut($address, 500), 'resolved' => $resolved,

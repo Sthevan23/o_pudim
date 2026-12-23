@@ -1,11 +1,12 @@
 const NatalCart = (() => {
   const KEY = "opudim_natal_cart";
   const MAX = 20;
+  // esgotado: true = não aparece para o cliente nem entra no carrinho (espelha api/natal_items.php)
   const PRODUCTS = [
     { id: "p-natal", name: "Pudim Tradicional Família", price: 65, image: "products/natal-familia.png", detail: "1,1 kg · serve até 10 pessoas" },
-    { id: "p-natal-baunilha", name: "Pudim de Fava de Baunilha Bourbon", price: 90, image: "products/natal-baunilha.jpg", detail: "1,1 L · serve até 10 pessoas" },
-    { id: "p-natal-caramelo", name: "Pudim Tradicional com Caramelo & Flor de Sal", price: 70, image: "products/natal-caramelo-flor-de-sal.jpg", detail: "1,1 L · serve até 10 pessoas" },
-    { id: "p-natal-zero", name: "Pudim Zero Açúcar Família", price: 80, image: "products/pudim-zero-proteico-1100ml.jpg", detail: "1,1 L · zero adição de açúcares e proteico · serve até 10 pessoas" },
+    { id: "p-natal-baunilha", esgotado: true, name: "Pudim de Fava de Baunilha Bourbon", price: 90, image: "products/natal-baunilha.jpg", detail: "1,1 L · serve até 10 pessoas" },
+    { id: "p-natal-caramelo", esgotado: true, name: "Pudim Tradicional com Caramelo & Flor de Sal", price: 70, image: "products/natal-caramelo-flor-de-sal.jpg", detail: "1,1 L · serve até 10 pessoas" },
+    { id: "p-natal-zero", esgotado: true, name: "Pudim Zero Açúcar Família", price: 80, image: "products/pudim-zero-proteico-1100ml.jpg", detail: "1,1 L · zero adição de açúcares e proteico · serve até 10 pessoas" },
   ];
 
   const clamp = (n) => Math.max(0, Math.min(MAX, Number(n) || 0));
@@ -16,7 +17,7 @@ const NatalCart = (() => {
     try {
       const raw = JSON.parse(localStorage.getItem(KEY) || "null");
       if (raw && raw.items && typeof raw.items === "object") {
-        PRODUCTS.forEach((p) => { const q = clamp(raw.items[p.id]); if (q > 0) items[p.id] = q; });
+        PRODUCTS.filter((p) => !p.esgotado).forEach((p) => { const q = clamp(raw.items[p.id]); if (q > 0) items[p.id] = q; });
       } else if (raw && Number(raw.qty) > 0) {
         items["p-natal"] = clamp(raw.qty); // formato antigo
       }
@@ -33,7 +34,7 @@ const NatalCart = (() => {
   }
 
   function setQty(id, qty) {
-    if (!find(id)) return 0;
+    if (!find(id) || find(id).esgotado) return 0;
     const items = read();
     const q = clamp(qty);
     if (q > 0) items[id] = q; else delete items[id];

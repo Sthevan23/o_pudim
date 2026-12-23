@@ -4,14 +4,17 @@
 function pudim_natal_catalog(): array {
   return [
     'p-natal' => ['name' => 'Pudim Tradicional Família', 'price' => 65.00],
-    'p-natal-baunilha' => ['name' => 'Pudim de Fava de Baunilha Bourbon', 'price' => 90.00],
-    'p-natal-caramelo' => ['name' => 'Pudim Tradicional com Caramelo & Flor de Sal', 'price' => 70.00],
-    'p-natal-zero' => ['name' => 'Pudim Zero Açúcar Família', 'price' => 80.00],
+    'p-natal-baunilha' => ['name' => 'Pudim de Fava de Baunilha Bourbon', 'price' => 90.00, 'esgotado' => true],
+    'p-natal-caramelo' => ['name' => 'Pudim Tradicional com Caramelo & Flor de Sal', 'price' => 70.00, 'esgotado' => true],
+    'p-natal-zero' => ['name' => 'Pudim Zero Açúcar Família', 'price' => 80.00, 'esgotado' => true],
   ];
 }
 
-/** @return array{items: array<int,array>, qty: int, total: float} */
-function pudim_natal_resolve_items(array $reserva): array {
+/**
+ * $admin = true: o painel pode manter/editar sabores esgotados em reservas já feitas.
+ * @return array{items: array<int,array>, qty: int, total: float}
+ */
+function pudim_natal_resolve_items(array $reserva, bool $admin = false): array {
   $catalog = pudim_natal_catalog();
   $raw = $reserva['items'] ?? null;
   if (!is_array($raw) || !$raw) {
@@ -23,6 +26,9 @@ function pudim_natal_resolve_items(array $reserva): array {
     if (!is_array($it)) continue;
     $id = (string) ($it['id'] ?? '');
     if (!isset($catalog[$id])) continue;
+    if (!$admin && !empty($catalog[$id]['esgotado']) && (int) ($it['qty'] ?? 0) > 0) {
+      throw new InvalidArgumentException($catalog[$id]['name'] . ' está esgotado. Remova do carrinho e escolha o tradicional.');
+    }
     $merged[$id] = min(20, ($merged[$id] ?? 0) + max(0, (int) ($it['qty'] ?? 0)));
   }
   $items = [];

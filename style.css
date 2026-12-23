@@ -183,7 +183,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .natal__info { display: grid; gap: 1rem; }
 .natal__info--wide { margin-top: 1.6rem; max-width: 46rem; }
-.natal__options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+.natal__options { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 380px)); justify-content: center; gap: 1.2rem; }
 .natal-opt { background: #fff; border-radius: 1.6rem; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
 .natal-opt img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
 .natal-opt__body { padding: 1.1rem 1.2rem 1.3rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
@@ -191,7 +191,7 @@ h1, h2, h3, p { margin: 0; }
 .natal-opt h3 { font-family: var(--font-display); font-size: 1.2rem; color: var(--c-primary); }
 .natal-opt__detail { color: var(--c-muted); font-size: 0.9rem; }
 .natal-opt__price { font-size: 1.25rem; color: var(--c-primary); }
-@media (max-width: 900px) { .natal__options { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .natal__options { grid-template-columns: 1fr; } }
 .natal__facts {
   margin: 0;
   padding: 1.1rem 1.2rem;

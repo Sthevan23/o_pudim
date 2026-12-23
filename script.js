@@ -221,7 +221,7 @@
   if (natalBox) {
     const money = (n) => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     const qtys = {};
-    natalBox.innerHTML = NatalCart.PRODUCTS.map((p) => {
+    natalBox.innerHTML = NatalCart.PRODUCTS.filter((p) => !p.esgotado).map((p) => {
       qtys[p.id] = 1;
       return `<article class="natal-opt" data-id="${p.id}">
         <img src="${p.image}" alt="${p.name}" loading="lazy">
