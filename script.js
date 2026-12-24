@@ -136,7 +136,7 @@
     fillPartners(partners.pudins, "partners-pudins-logos", "partners-pudins-chips");
     fillPartners(partners.gelatos, "partners-gelatos-logos", null);
 
-    const natalOn = settings.showNatal !== false;
+    const natalOn = settings.showNatal !== false && !NatalCart.PAUSED;
     const natalSec = document.getElementById("natal");
     if (natalSec) natalSec.hidden = !natalOn;
     const navNatal = document.getElementById("nav-natal");

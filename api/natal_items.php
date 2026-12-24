@@ -1,6 +1,9 @@
 <?php
 // Opções da reserva de Natal. Os preços valem AQUI (servidor); o navegador só manda id e quantidade.
 
+// Reservas pausadas a pedido da loja (24/12/2026). Para reabrir: false aqui e PAUSED em js/cart.js.
+const PUDIM_NATAL_PAUSADO = true;
+
 function pudim_natal_catalog(): array {
   return [
     'p-natal' => ['name' => 'Pudim Tradicional Família', 'price' => 65.00],
@@ -15,6 +18,9 @@ function pudim_natal_catalog(): array {
  * @return array{items: array<int,array>, qty: int, total: float}
  */
 function pudim_natal_resolve_items(array $reserva, bool $admin = false): array {
+  if (!$admin && PUDIM_NATAL_PAUSADO) {
+    throw new InvalidArgumentException('As reservas de Natal estão encerradas.');
+  }
   $catalog = pudim_natal_catalog();
   $raw = $reserva['items'] ?? null;
   if (!is_array($raw) || !$raw) {

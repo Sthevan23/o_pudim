@@ -1,6 +1,7 @@
 const NatalCart = (() => {
   const KEY = "opudim_natal_cart";
   const MAX = 20;
+  const PAUSED = true; // reservas pausadas (espelha PUDIM_NATAL_PAUSADO no servidor)
   // esgotado: true = não aparece para o cliente nem entra no carrinho (espelha api/natal_items.php)
   const PRODUCTS = [
     { id: "p-natal", name: "Pudim Tradicional Família", price: 65, image: "products/natal-familia.png", detail: "1,1 kg · serve até 10 pessoas" },
@@ -62,7 +63,7 @@ const NatalCart = (() => {
   }
 
   function paint() {
-    const qty = count();
+    const qty = PAUSED ? 0 : count();
     document.querySelectorAll("[data-cart-count]").forEach((el) => {
       el.textContent = String(qty);
       el.hidden = qty <= 0;
@@ -74,5 +75,5 @@ const NatalCart = (() => {
 
   document.addEventListener("DOMContentLoaded", paint);
 
-  return { MAX, PRODUCTS, find, read, setQty, add, clear, lines, count, total, paint };
+  return { MAX, PAUSED, PRODUCTS, find, read, setQty, add, clear, lines, count, total, paint };
 })();

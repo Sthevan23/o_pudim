@@ -701,12 +701,11 @@ document.getElementById("order-modal")?.addEventListener("click", (e) => {
 
 document.getElementById("btn-refresh-orders")?.addEventListener("click", async () => {
   try {
-    await Storage.initCloud({ full: true });
+    const { partial } = await Storage.refreshOrdersAsync();
     renderAll();
-    toast("Pedidos atualizados");
+    toast(partial ? "Atualizado só pelo arquivo de reservas (MySQL falhou)" : "Pedidos atualizados");
   } catch {
-    renderAll();
-    toast("Atualizado neste aparelho");
+    toast("Não consegui buscar os pedidos. A lista pode estar desatualizada.");
   }
 });
 
@@ -725,8 +724,16 @@ function splitAddress(text) {
   return { rua: parts[0] || "", bairro: parts[1] || "", cidade: parts[2] || "", comp: rest.filter((p) => !/^ref\.?:/i.test(p)).join(" · "), ref };
 }
 
-function exportReservas() {
+async function exportReservas() {
   if (typeof XLSX === "undefined") { toast("Não foi possível carregar o gerador de Excel"); return; }
+  let partial = false;
+  try {
+    ({ partial } = await Storage.refreshOrdersAsync());
+    renderAll();
+  } catch {
+    toast("Sem conexão com o servidor. Nada foi exportado para não sair relatório desatualizado.");
+    return;
+  }
   const list = sortOrdersNewestFirst(Storage.getOrders()).filter((o) => o.kind === "natal" || String(o.number || "").startsWith("NT"));
   if (!list.length) { toast("Nenhuma reserva para exportar"); return; }
   const rows = list.map((o) => {
@@ -771,7 +778,7 @@ function exportReservas() {
   const d = new Date();
   const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   XLSX.writeFile(wb, `reservas-natal-${stamp}.xlsx`);
-  toast(`${rows.length} reserva(s) exportada(s)`);
+  toast(`${rows.length} reserva(s) exportada(s)${partial ? " — atenção: MySQL falhou, confira no painel" : ""}`);
 }
 
 document.getElementById("btn-export-reservas")?.addEventListener("click", exportReservas);

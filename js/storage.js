@@ -147,6 +147,28 @@ const Storage = (() => {
     }
   }
 
+  // Busca os pedidos no servidor e FALHA se não conseguir (nunca devolve cache como se fosse atual).
+  async function refreshOrdersAsync() {
+    const password = adminPassword();
+    const data = getData();
+    let fresh;
+    let partial = false;
+    try {
+      fresh = await fetchJson(API + (API.includes('?') ? '&' : '?') + 'full=1&t=' + Date.now(), {
+        headers: { 'X-Admin-Password': password },
+      });
+      if (!Array.isArray(fresh.orders)) throw new Error('Resposta sem pedidos');
+    } catch {
+      fresh = await postAction({ action: 'list_reservas', password });
+      if (!Array.isArray(fresh.orders)) throw new Error('Resposta sem pedidos');
+      partial = true;
+    }
+    data.orders = fresh.orders;
+    if (Array.isArray(fresh.finance)) data.finance = fresh.finance;
+    setMemory(data);
+    return { partial };
+  }
+
   async function postAction(body) {
     return fetchJson(API, {
       method: 'POST',
@@ -319,7 +341,7 @@ const Storage = (() => {
 
   return {
     API, loadCatalog, loginAsync, initCloud, saveProductAsync, deleteProductAsync,
-    setProductActiveAsync, saveAllAsync, createOrderAsync, setOrderStatusAsync, deleteOrderAsync, updateOrderAsync,
+    setProductActiveAsync, saveAllAsync, createOrderAsync, setOrderStatusAsync, deleteOrderAsync, updateOrderAsync, refreshOrdersAsync,
     uploadImage, publishCatalogAsync, getVisitStatsAsync, pingVisit,
     savePartnersAsync, getPartners,
     getData, getSettings, getProducts, getAllProducts, getCategories,
