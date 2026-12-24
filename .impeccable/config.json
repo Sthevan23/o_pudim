@@ -1,3 +1,18 @@
 {
-  "buildPath": "code"
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "admin/login.html"
+        ],
+        "createdAt": "2026-12-24T12:18:41.099Z",
+        "reason": "agent: brand palette, commit 6773997 restored light brown panel palette on purpose"
+      }
+    ]
+  }
 }
